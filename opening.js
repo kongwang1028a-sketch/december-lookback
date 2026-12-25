@@ -15,7 +15,7 @@ const opShots=()=>[
   opGirl('ruri','archive','「不剪。因為那裡面有人在。」',5),
   opGirl('yako','balcony','「還沒有原諒喔。」',6),
   [3.75,`<div class="shot" style="--s:-1;--d:4s">${opBg('snow',.1)}<div class="op-all">${['ruri','mio','tsumugi','rin','akane','reina','yako'].map((c,i)=>`<div class="${c==='rin'?'lead':''}" style="--i:${Math.abs(i-3)}">${person(c,'calm',false)}</div>`).join('')}</div><div class="op-w"></div></div>`],
-  [6,`<div class="shot" style="--s:1;--d:8s">${opBg('key',BGIMG.includes('key')?.06:.4)}<h2 class="op-t">${[...'十二月，回頭看'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('')}</h2><div class="op-w"></div></div>`]
+  [6,`<div class="shot" style="--s:1;--d:8s">${opBg('key',BGIMG.includes('key')?.06:.4)}<h2 class="op-t ${BGIMG.includes('key')?'key':''}">${[...'十二月，回頭看'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('')}</h2><div class="op-w"></div></div>`]
 ];
 let opAC;
 function opMusic(total){ // 回傳音量節點，方便靜音與淡出

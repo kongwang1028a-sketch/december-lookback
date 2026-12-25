@@ -9,7 +9,7 @@
 | `index.html` | 頁面與樣式 |
 | `story.js` | 角色資料、禮物、訊息、全部劇本（格式寫在檔案開頭） |
 | `art.js` | 立繪顯示、情緒記號與程式繪製的場景 |
-| `sprites/`、`sprites.js` | 遊戲實際讀取的立繪，由 `tools/sprites.py` 產生 |
+| `sprites/`、`bg/`、`sprites.js` | 遊戲實際讀取的立繪與背景，由 `tools/sprites.py` 產生 |
 | `opening.js` | 開場動畫的分鏡與配樂 |
 | `game.js` | 流程、好感度、結局判定、存檔 |
 | `art/設定圖/` | 角色設定圖（參考用，遊戲不會讀取） |
