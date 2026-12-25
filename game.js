@@ -1,9 +1,9 @@
 {
 const $=i=>document.getElementById(i),GIRLS=['mio','akane','tsumugi','reina','ruri','yako'];
-const DAYS=['十二月二日','十二月六日','十二月十三日','十二月十七日','十二月二十日'];
+const DAYS=['十二月二日','十二月七日','十二月十四日','十二月十七日','十二月二十一日'];
 const ENDS={mio:['有關係','南方的十二月','春天的信'],akane:['沒有風','零到十','第一個客人的位子'],tsumugi:['截稿日','給蝴蝶結是紅色的人','還沒寫好'],reina:['陳述書','期限欄','十一點四十分'],ruri:['十一秒','還沒有完','樣本不足'],yako:['猜謎時間','凜','左邊的腳印']};
 const KIND=['戀人結局','真結局','錯過'];
-const THANKS={mio:'mio shy: 好長……整個手都可以藏進來。凜，妳一直都有在看呢。',akane:'akane surprised: 秤！……這是在說我的飯糰吧！絕對是吧！！我會用的！！',tsumugi:'tsumugi happy: 十、十二枝……。可以寫不出來十二次了。謝、謝謝妳。',reina:'reina shy: ……按鍵很好按。才、才不是因為妳送的才這麼說。',ruri:'ruri surprised: 空白的……。確認。第一卷要錄什麼，已經決定了。',yako:'yako surprised: ……淡紫色的。……御堂同學，這種時候應該先預告喔。會來不及說笑話呢。'};
+const THANKS={mio:'mio shy: 好長……整個手都可以藏進來。凜，妳一直都有在看呢。',akane:'akane surprised: 秤！……這是在說我的飯糰吧！絕對是吧！！我會用的！！',tsumugi:'tsumugi happy: 十、十二枝……。可以寫不出來十二次了。謝、謝謝妳。',reina:'reina shy: ……按鍵很好按。才、才不是因為妳送的才這麼說。',ruri:'ruri surprised: 空白的……。確認。第一卷要錄什麼，已經決定了。',yako:'yako surprised: ……淡紫色的，還有葉子。……御堂同學，這種時候應該先預告喔。會來不及說笑話呢。'};
 /* 存取 */
 const KEY='december-lookback';
 const get=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}};

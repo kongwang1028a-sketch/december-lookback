@@ -17,6 +17,11 @@
 | `art/背景/` | 背景原圖，檔名是場景名稱，例如 `背景_西側樓梯.png` |
 | `tools/` | 自動試玩與畫面預覽（需要 Python、Playwright 和 Chrome） |
 
+## 校稿與潤稿
+
+- `python3 tools/novel.py 小說.docx`：把劇本排成小說格式。
+- `python3 tools/polish.py export 資料夾`：輸出帶編號的潤稿包；潤好後用 `python3 tools/polish.py import 檔案…` 放回 `story.js`。
+
 ## 立繪檔名
 
 `角色_表情.png`，例如 `凜_平靜.png`。直式 1024×1536，透明背景。
