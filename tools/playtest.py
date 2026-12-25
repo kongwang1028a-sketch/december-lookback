@@ -8,7 +8,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
     for name,w,h in(('d',1200,760),('m',390,800)):
         g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:print('ERR',e))
-        g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(600);g.screenshot(path=name+'0.png')
+        g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(600);g.screenshot(path=name+'0.png');g.evaluate("localStorage.setItem('december-lookback-op','1')")
         seen=set()
         def walk(girls,best,lookb,gift,eve,shots={}):
             g.click('#start') if g.is_visible('#start') else g.click('#eAgain')

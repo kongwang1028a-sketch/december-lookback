@@ -31,7 +31,7 @@ function line(s){
 }
 /* 畫面 */
 let shownBg='';
-const setBg=k=>{$('bg').className=$('title').hidden?'soft':'';if(k!==shownBg){$('bg').innerHTML=scene(k);shownBg=k}};
+const setBg=k=>{$('bg').className=$('title').hidden&&!BGIMG.includes(k)?'soft':'';if(k!==shownBg){$('bg').innerHTML=scene(k);shownBg=k}};
 const show=id=>{for(const k of['title','play','map','end'])$(k).hidden=k!==id;$('bar').hidden=id==='title';for(const b of['bAuto','bSkip','bSave'])$(b).hidden=id==='end'||(id!=='play'&&b!=='bSave')};
 let castKey='';
 function drawCast(w){
@@ -166,15 +166,16 @@ $('bSave').onclick=()=>slots(true);$('loadT').onclick=()=>slots(false);
 const gallery=()=>{open('結局');const it=[...GIRLS.flatMap(g=>[0,1,2].map(k=>[g+k,ENDS[g][k],PEOPLE[g].n+'　'+KIND[k],PEOPLE[g].c])),['all3','七個人的教室','大家的結局','#c3203a']];
   $('dB').innerHTML=`<div class="gal">${it.map(([k,n,s,c])=>`<div class="${found[k]?'':'no'}" style="--c:${c}"><b>${found[k]?n:'還沒看過'}</b><small>${s}</small></div>`).join('')}</div>`};
 $('galT').onclick=$('eGal').onclick=gallery;
-const begin=()=>{S=fresh();castKey='';play('prologue','day')};
+$('opB').onclick=()=>playOpening(home);
+const begin=()=>{if(!get('-op')){put('-op',1);return playOpening(begin)}S=fresh();castKey='';play('prologue','day')};
 function resume(s){if(!s)return;S=s;castKey='';setAuto(false);if(s.phase==='play')run(false);else if(s.phase==='end')ending(s.endk);else choose(s.phase)}
 $('start').onclick=$('eAgain').onclick=begin;$('cont').onclick=()=>resume(get('-auto'));
 $('eEve').onclick=()=>{const e=S.eve;S=JSON.parse(e);S.eve=e;S.who='';choose('eve')};
-function home(){stopType();clearTimeout(timer);setSkip(false);setAuto(false);show('title');setBg('snow');$('cont').hidden=!get('-auto')}
+function home(){stopType();clearTimeout(timer);setSkip(false);setAuto(false);show('title');setBg('key');$('cont').hidden=!get('-auto')}
 $('bHome').onclick=home;
 $('look').onclick=e=>{e.stopPropagation();look()};$('next').onclick=e=>{e.stopPropagation();adv()};
 $('play').onclick=e=>{if(skip)return setSkip(false);if(S.q[0]?.t==='look'&&!typing&&!e.target.closest('#box'))return;adv()};
-addEventListener('keydown',e=>{if($('play').hidden||$('dlgx').open)return;if((e.key===' '||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();adv()}
+addEventListener('keydown',e=>{if(!$('op').hidden||$('play').hidden||$('dlgx').open)return;if((e.key===' '||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();adv()}
   if(S.q[0]?.t==='ch'&&S.q[0].o[+e.key-1])pick(+e.key-1);if(e.key==='ArrowLeft'||e.key==='b')look()});
 /* 音樂：很輕的音樂盒 */
 let ac,mt;
@@ -190,10 +191,11 @@ $('bMus').onclick=()=>{
 const cv=$('snow'),cx=cv.getContext('2d'),fl=[...Array(70)].map(()=>[Math.random(),Math.random(),1+Math.random()*2.4]);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function snow(){
-  const on=shownBg==='snow',w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const on=(shownBg==='snow'||shownBg==='key')&&$('op').hidden,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   cx.clearRect(0,0,w,h);if(on){cx.fillStyle='#fff';cx.beginPath();for(const f of fl){f[1]=(f[1]+f[2]*.0006)%1;const x=(f[0]*w+Math.sin(f[1]*9+f[2])*18),y=f[1]*h;cx.moveTo(x+f[2],y);cx.arc(x,y,f[2],0,7)}cx.fill()}
   if(!still)requestAnimationFrame(snow);
 }
+$('title').classList.toggle('key',BGIMG.includes('key'));
 $('line').innerHTML=['ruri','mio','tsumugi','rin','akane','reina','yako'].map(c=>`<div class="${c==='rin'?'lead':''}">${person(c,'calm',false)}</div>`).join('');
 home();snow();
 window.claude?.hot?.snapshot(()=>({s:$('title').hidden?S:null}));
