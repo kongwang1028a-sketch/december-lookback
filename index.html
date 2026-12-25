@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>十二月，回頭看</title>
+<meta name="claude:search" content="繁體中文的百合戀愛視覺小說遊戲。玩家扮演二十五歲的新任老師御堂凜，在十二月選擇和六位女性見面、對話、回頭看，累積好感，走向十九種結局。插畫風格的角色立繪與冬日黃昏場景，有存檔、回顧、自動與快轉。visual novel, dating sim, yuri, otome-style game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fff8f3;--ink:#2e1a26;--wine:#4b2438;--red:#c3203a;--rose:#f3c9bb;--disp:"LXGW WenKai TC","Noto Serif TC",serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--wine);color:var(--ink);font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:balance}
+[hidden]{display:none!important}.person{display:block;height:100%;width:auto}
+#bg,#bg svg{position:absolute;inset:0;width:100%;height:100%}
+.main{background:var(--red);color:#fff;border-radius:6px;padding:8px 26px;font-weight:700}.sub{color:var(--ink);background:var(--paper);border-radius:6px;padding:8px 20px;font-weight:500}
+.main:hover{background:#a5152e}.sub:hover{background:var(--rose)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="bg" style="background:linear-gradient(#4b3a66,#a9627e 55%,#f0ac98)"></div>
+<canvas id="snow" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+
+<style>
+.scr{position:absolute;inset:0;overflow:auto}
+#title{display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:clamp(20px,5vh,56px) 16px 0;text-align:center;color:#fff;background:linear-gradient(#4b2438f2,#4b2438d0 38%,#4b243800 72%)}
+#title h1{font-size:clamp(40px,8.4vw,76px);font-weight:700;text-shadow:0 3px 0 #4b2438aa}
+#title p{max-width:34em;margin:12px 0 18px;text-shadow:0 1px 6px #4b2438}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#line{flex:1;display:flex;justify-content:center;align-items:flex-end;width:100%;min-height:0;margin-top:14px;pointer-events:none}
+#line div{flex:none;height:clamp(200px,52vh,520px);margin:0 calc(-1*clamp(38px,6.4vh,64px));margin-bottom:-6vh}
+#line div:nth-child(even){margin-bottom:-11vh}#line .lead{height:clamp(240px,62vh,620px);z-index:3;margin-bottom:-8vh}
+</style>
+<main id="title" class="scr"><h1>十二月，回頭看</h1>
+<p>二十五歲，大家剛畢業，剛開始工作。離平安夜還有不到一個月，御堂凜想見一個人。</p>
+<div class="row"><button class="main" id="start">開始新的十二月</button><button class="sub" id="cont" hidden>繼續</button><button class="sub" id="loadT">讀取</button><button class="sub" id="galT">結局</button></div>
+<div id="line" aria-hidden="true"></div></main>
+
+<style>
+#play{overflow:hidden;user-select:none;-webkit-user-select:none}
+#cast{position:absolute;inset:0 0 0;display:flex;justify-content:center;align-items:flex-end}
+#cast>div{height:min(92%,150vw);margin:0 min(-3vw,-10px);transition:filter .25s,transform .25s;transform-origin:50% 100%}
+#cast>div.off{filter:brightness(.74);transform:scale(.96)}
+#cast.pair>div:first-child{z-index:1}#cast.pair>div{height:min(112%,128vw);margin:0 min(-9vw,-40px) -8%}#cast.pair>div.off{filter:none;transform:none}
+#cast.three>div{height:min(86%,112vw);margin:0 max(-9vw,-70px)}
+#cast.phone{align-items:flex-start;padding-top:9vh}#cast.phone>div{height:min(46vh,86vw);aspect-ratio:3/4;overflow:hidden;display:flex;justify-content:center;border:10px solid #2e1a26;border-radius:28px;background:#e6c0c8;box-shadow:0 14px 0 #2e1a2640}#cast.phone .person{height:180%;flex:none}
+#bar{position:absolute;top:0;right:0;left:0;display:flex;justify-content:flex-end;gap:4px;padding:8px;z-index:5}
+#bar button{background:#2e1a26c9;color:#fff;border-radius:6px;padding:4px 12px;font-size:15px}#bar button[aria-pressed=true]{background:var(--red)}#bar button:hover{background:#6b3450}
+#dlg{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(960px,calc(100% - 24px));z-index:4}
+#box{position:relative;background:var(--paper);border-radius:10px;padding:26px 28px 14px;min-height:164px;box-shadow:0 6px 0 #2e1a2655;display:flex;gap:16px}
+#who{position:absolute;top:-20px;left:22px;color:#fff;font:700 20px/1 var(--disp);padding:10px 18px;border-radius:6px}
+#me{flex:none;width:96px;height:112px;overflow:hidden;border-radius:8px;background:#eccabf;align-self:center}#me svg{width:100%;height:100%}
+#say{flex:1;display:flex;flex-direction:column}#txt{flex:1;font-size:clamp(17px,2.3vw,20px);line-height:1.75;min-height:3.5em}#box.nar #txt{color:#5a3f4c}
+#ft{display:flex;justify-content:space-between;align-items:center;margin:2px -8px 0}
+#look,#next{border-radius:6px;padding:4px 14px;font-size:16px}#look{color:#8c7480}#look.on{background:var(--red);color:#fff;font-weight:700;animation:pulse 1.6s infinite}#next{font-weight:700;color:var(--red)}
+#look:hover:not(.on),#next:hover{background:#f6e3da}
+@keyframes pulse{50%{box-shadow:0 0 0 8px #c3203a33}}
+#opts{display:grid;gap:10px;margin-bottom:34px}#opts button{background:var(--paper);border-radius:8px;padding:12px 20px;font-size:18px;font-weight:500;text-align:left;box-shadow:0 4px 0 #2e1a2655}#opts button:hover{background:var(--red);color:#fff}
+#day{position:absolute;inset:0;display:grid;place-content:center;background:#4b2438d9;color:#fff;font:700 clamp(28px,5vw,46px)/1.4 var(--disp);text-align:center;padding:20px;z-index:3;width:100%}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:6px;z-index:9;width:max-content;max-width:calc(100% - 32px);text-align:center}
+@media(max-width:600px){#box{padding:24px 16px 8px;min-height:190px}#me{width:64px;height:84px}#bar{gap:3px}#bar button{padding:4px 9px}}
+</style>
+<section id="play" class="scr" hidden aria-label="劇情"><div id="cast"></div>
+<div id="dlg"><div id="opts" role="group" aria-label="選項"></div><div id="box"><b id="who"></b><div id="me"></div><div id="say"><p id="txt" aria-live="polite"></p><div id="ft"><button id="look">回頭看</button><button id="next">繼續</button></div></div></div></div>
+<button id="day" hidden></button></section>
+<nav id="bar" hidden aria-label="遊戲功能"><button id="bAuto" aria-pressed="false">自動</button><button id="bSkip" aria-pressed="false">快轉</button><button id="bLog">回顧</button><button id="bSave">存檔</button><button id="bMus" aria-pressed="false">音樂</button><button id="bHome">標題</button></nav>
+
+<style>
+.sheet{background:#4b2438c4;color:#fff;padding:66px max(16px,4vw) 28px}.sheet>*{max-width:1120px;margin-inline:auto}
+.sheet h2{font-size:clamp(30px,5vw,44px)}.sheet>p{margin-block:8px 18px}
+#week{display:flex;gap:4px;margin-block:0 16px}#week i{flex:1;height:8px;border-radius:4px;background:#ffffff38}#week i.d{background:var(--rose)}#week i.n{background:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.card{position:relative;display:grid;grid-template-columns:112px 1fr;text-align:left;background:var(--paper);color:var(--ink);border-radius:10px;overflow:hidden;padding:0;min-height:150px;line-height:1.5}
+.card:hover:not(:disabled){box-shadow:0 0 0 4px var(--rose)}.card:disabled{cursor:default;filter:saturate(.35) brightness(.85)}
+.card .pic{background:var(--c);height:100%;overflow:hidden;display:flex;justify-content:center}.card .pic svg{height:100%;min-height:150px;flex:none}
+.card .in{padding:12px 14px;display:flex;flex-direction:column;gap:3px}.card h3{font:700 21px/1.2 var(--disp)}.card small{font-size:14px;color:#6d5260}.card q{quotes:none;font-size:16px;flex:1}
+.hp{height:6px;background:#ecd9d2;border-radius:3px;margin-top:6px}.hp i{display:block;height:100%;border-radius:3px;background:var(--red)}
+.gift{display:block;padding:16px 18px;min-height:0}.gift h3{margin-bottom:6px}
+#end{display:grid;align-content:center;text-align:center}#end h2{font-size:clamp(38px,7vw,64px);margin-block:6px 12px}#end .row{margin-top:22px}
+</style>
+<section id="map" class="scr sheet" hidden><div id="week" aria-hidden="true"></div><h2 id="mapH"></h2><p id="mapP"></p><div id="mapC" class="cards"></div></section>
+<section id="end" class="scr sheet" hidden><p id="eK"></p><h2 id="eN"></h2><p id="eT"></p><div class="row"><button class="main" id="eAgain">再過一次十二月</button><button class="sub" id="eEve">回到平安夜</button><button class="sub" id="eGal">看結局收藏</button></div></section>
+
+<style>
+dialog{border:0;border-radius:12px;background:var(--paper);color:var(--ink);width:min(760px,calc(100% - 24px));max-height:86%;padding:20px 22px}dialog::backdrop{background:#2e1a26b8}
+dialog header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}dialog h2{font-size:28px}
+#dB p{margin-bottom:10px}#dB p b{display:block;font-size:15px}
+.slot{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #ecd9d2}.slot span{flex:1}.slot button{background:var(--rose);border-radius:6px;padding:4px 16px}.slot button:disabled{opacity:.4}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}.gal div{background:var(--c);color:#fff;border-radius:8px;padding:12px;min-height:92px;line-height:1.4}.gal div.no{background:#e6d5cf;color:#6d5260}.gal b{display:block;font:700 19px/1.3 var(--disp)}.gal small{font-size:14px}
+</style>
+<dialog id="dlgx"><header><h2 id="dH"></h2><button class="sub" id="dX" style="background:var(--rose)">關閉</button></header><div id="dB"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<script src="story.js"></script><script src="art.js"></script><script src="game.js"></script>
+</body></html>
