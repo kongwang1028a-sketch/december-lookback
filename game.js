@@ -31,7 +31,7 @@ function line(s){
 }
 /* 畫面 */
 let shownBg='';
-const setBg=k=>{if(k!==shownBg){$('bg').innerHTML=scene(k);shownBg=k}};
+const setBg=k=>{$('bg').className=$('title').hidden?'soft':'';if(k!==shownBg){$('bg').innerHTML=scene(k);shownBg=k}};
 const show=id=>{for(const k of['title','play','map','end'])$(k).hidden=k!==id;$('bar').hidden=id==='title';for(const b of['bAuto','bSkip','bSave'])$(b).hidden=id==='end'||(id!=='play'&&b!=='bSave')};
 let castKey='';
 function drawCast(w){
@@ -96,7 +96,7 @@ function look(){
   if(o?.t!=='look')return toast(NOBODY[Math.random()*NOBODY.length|0]);
   stopType();if(S.who in S.looks)S.looks[S.who]++;give(S.who||'yako',1);S.q.splice(0,1,...o.r);run();
 }
-function play(key,then,who=''){S.who=who;S.then=then;S.cast=[];S.mode='';S.q=parse(STORY[key]);run()}
+function play(key,then,who=''){S.who=who;S.then=then;S.cast=[];S.mode='';S.mood={};S.q=parse(STORY[key]);run()}
 /* 流程 */
 function next(k){
   setSkip(false);
@@ -130,7 +130,7 @@ $('mapC').onclick=e=>{
   if(g==='all')return play('together','end3');
   const ok=S.gift===PEOPLE[g].gift;if(ok)S.aff[g]+=2;
   const love=S.ev[g]>2&&S.aff[g]>=6,tru=love&&S.aff[g]>=10&&S.looks[g]>2;
-  S.who=g;S.then=tru?'good2':love?'end0':'end2';S.cast=[];S.mode='';
+  S.mood={};S.who=g;S.then=tru?'good2':love?'end0':'end2';S.cast=[];S.mode='';
   const main=parse(STORY[g+(love?'Good':'Miss')]);
   // 送禮放在最前面
   const i=main.findIndex(o=>o.t==='pair'||o.t==='cast');
@@ -194,7 +194,7 @@ function snow(){
   cx.clearRect(0,0,w,h);if(on){cx.fillStyle='#fff';cx.beginPath();for(const f of fl){f[1]=(f[1]+f[2]*.0006)%1;const x=(f[0]*w+Math.sin(f[1]*9+f[2])*18),y=f[1]*h;cx.moveTo(x+f[2],y);cx.arc(x,y,f[2],0,7)}cx.fill()}
   if(!still)requestAnimationFrame(snow);
 }
-$('line').innerHTML=['ruri','mio','tsumugi','rin','akane','reina','yako'].map(c=>`<div class="${c==='rin'?'lead':''}">${person(c,{rin:'smile',akane:'happy',yako:'smile',mio:'smile',tsumugi:'shy',reina:'angry',ruri:'calm'}[c])}</div>`).join('');
+$('line').innerHTML=['ruri','mio','tsumugi','rin','akane','reina','yako'].map(c=>`<div class="${c==='rin'?'lead':''}">${person(c,'calm',false)}</div>`).join('');
 home();snow();
 window.claude?.hot?.snapshot(()=>({s:$('title').hidden?S:null}));
 const boot=d=>{if(d?.s)resume(d.s)};window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);

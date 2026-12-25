@@ -10,8 +10,10 @@ body{margin:0;background:var(--wine);color:var(--ink);font:17px/1.7 "Noto Sans T
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:balance}
-[hidden]{display:none!important}.person{display:block;height:100%;width:auto}
-#bg,#bg svg{position:absolute;inset:0;width:100%;height:100%}
+[hidden]{display:none!important}.person{display:block;position:relative;height:100%;aspect-ratio:840/1536}.person img{display:block;width:100%;height:100%}
+.face{display:block;width:100%;height:100%;background:50% 2%/auto 310% no-repeat}
+#bg.soft svg{filter:blur(3px);transform:scale(1.02)}
+#bg{overflow:hidden}#bg,#bg svg{position:absolute;inset:0;width:100%;height:100%}
 .main{background:var(--red);color:#fff;border-radius:6px;padding:8px 26px;font-weight:700}.sub{color:var(--ink);background:var(--paper);border-radius:6px;padding:8px 20px;font-weight:500}
 .main:hover{background:#a5152e}.sub:hover{background:var(--rose)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,6 +26,10 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:bala
 #title{display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:clamp(20px,5vh,56px) 16px 0;text-align:center;color:#fff;background:linear-gradient(#4b2438f2,#4b2438d0 38%,#4b243800 72%)}
 #title h1{font-size:clamp(40px,8.4vw,76px);font-weight:700;text-shadow:0 3px 0 #4b2438aa}
 #title p{max-width:34em;margin:12px 0 18px;text-shadow:0 1px 6px #4b2438}
+.emote{position:absolute;left:69%;top:5%;width:12%;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff);animation:pop .35s}
+@keyframes pop{from{transform:scale(.3);opacity:0}60%{transform:scale(1.15)}}
+.m-happy img,.m-surprised img{animation:hop .38s}.m-angry img{animation:shk .34s}.m-sad img{animation:sink .6s both}
+@keyframes hop{40%{transform:translateY(-2.2%)}}@keyframes shk{25%{transform:translateX(-1.4%)}50%{transform:translateX(1.4%)}75%{transform:translateX(-.8%)}}@keyframes sink{to{transform:translateY(.8%)}}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 #line{flex:1;display:flex;justify-content:center;align-items:flex-end;width:100%;min-height:0;margin-top:14px;pointer-events:none}
 #line div{flex:none;height:clamp(200px,52vh,520px);margin:0 calc(-1*clamp(38px,6.4vh,64px));margin-bottom:-6vh}
@@ -47,7 +53,7 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:bala
 #dlg{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(960px,calc(100% - 24px));z-index:4}
 #box{position:relative;background:var(--paper);border-radius:10px;padding:26px 28px 14px;min-height:164px;box-shadow:0 6px 0 #2e1a2655;display:flex;gap:16px}
 #who{position:absolute;top:-20px;left:22px;color:#fff;font:700 20px/1 var(--disp);padding:10px 18px;border-radius:6px}
-#me{flex:none;width:96px;height:112px;overflow:hidden;border-radius:8px;background:#eccabf;align-self:center}#me svg{width:100%;height:100%}
+#me{flex:none;width:96px;height:112px;overflow:hidden;border-radius:8px;background:#eccabf;align-self:center}
 #say{flex:1;display:flex;flex-direction:column}#txt{flex:1;font-size:clamp(17px,2.3vw,20px);line-height:1.75;min-height:3.5em}#box.nar #txt{color:#5a3f4c}
 #ft{display:flex;justify-content:space-between;align-items:center;margin:2px -8px 0}
 #look,#next{border-radius:6px;padding:4px 14px;font-size:16px}#look{color:#8c7480}#look.on{background:var(--red);color:#fff;font-weight:700;animation:pulse 1.6s infinite}#next{font-weight:700;color:var(--red)}
@@ -70,7 +76,7 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:bala
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .card{position:relative;display:grid;grid-template-columns:112px 1fr;text-align:left;background:var(--paper);color:var(--ink);border-radius:10px;overflow:hidden;padding:0;min-height:150px;line-height:1.5}
 .card:hover:not(:disabled){box-shadow:0 0 0 4px var(--rose)}.card:disabled{cursor:default;filter:saturate(.35) brightness(.85)}
-.card .pic{background:var(--c);height:100%;overflow:hidden;display:flex;justify-content:center}.card .pic svg{height:100%;min-height:150px;flex:none}
+.card .pic{background:var(--c);height:100%;overflow:hidden;display:flex;justify-content:center}
 .card .in{padding:12px 14px;display:flex;flex-direction:column;gap:3px}.card h3{font:700 21px/1.2 var(--disp)}.card small{font-size:14px;color:#6d5260}.card q{quotes:none;font-size:16px;flex:1}
 .hp{height:6px;background:#ecd9d2;border-radius:3px;margin-top:6px}.hp i{display:block;height:100%;border-radius:3px;background:var(--red)}
 .gift{display:block;padding:16px 18px;min-height:0}.gift h3{margin-bottom:6px}
@@ -88,5 +94,5 @@ dialog header{display:flex;justify-content:space-between;align-items:center;marg
 </style>
 <dialog id="dlgx"><header><h2 id="dH"></h2><button class="sub" id="dX" style="background:var(--rose)">關閉</button></header><div id="dB"></div></dialog>
 <div id="toast" hidden role="status"></div>
-<script src="story.js"></script><script src="art.js"></script><script src="game.js"></script>
+<script src="sprites.js"></script><script src="story.js"></script><script src="art.js"></script><script src="game.js"></script>
 </body></html>
