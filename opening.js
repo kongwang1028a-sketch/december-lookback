@@ -5,9 +5,9 @@ const OP_MOOD={rin:'calm',mio:'sad',akane:'happy',tsumugi:'shy',reina:'angry',ru
 const opGirl=(id,k,line,i)=>[3.5*OP_BEAT,`<div class="shot" style="--c:${PEOPLE[id].c};--s:${i%2?-1:1};--d:2s">${opBg(k,.12)}<div class="op-band"></div><div class="op-p">${person(id,OP_MOOD[id],false)}</div><div class="op-n ${i%2?'r':'l'}"><b>${PEOPLE[id].n}</b><span>${line}</span></div><div class="op-w" style="animation-duration:.22s"></div></div>`];
 const opSay=(k,o,x,d)=>[d,`<div class="shot" style="--s:1;--d:${d}s">${opBg(k,o)}<p class="op-say">${x}</p></div>`];
 const opShots=()=>[
-  opSay('stairs',.45,'十二年前，我聽見了身後的聲音。',4),
+  opSay('stairs',.45,'十年前，我聽見了身後的聲音。',4),
   opSay('stairs',.8,'我沒有停下來。',3),
-  opSay('street',.4,'二十五歲的十二月，我想回頭看看。',4),
+  opSay('street',.4,'二十二歲的十二月，我想回頭看看。',4),
   opGirl('rin','oldschool','「等一下。我一個人，不夠。」',0),
   opGirl('mio','roof','「沒關係……是假的。」',1),
   opGirl('akane','track','「零到十，痛幾分？」',2),
