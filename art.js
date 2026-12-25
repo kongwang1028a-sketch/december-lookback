@@ -7,7 +7,7 @@ const EMOTE={
   surprised:'<path d="M36,8 H54 L50,54 H40Z" fill="#c3203a"/><circle cx="45" cy="72" r="8" fill="#c3203a"/>'
 };
 const sprite=(id,m)=>{const ok=SPRITES[id].includes(m);return{ok,src:`sprites/${id}-${ok?m:'calm'}.webp`}};
-const person=(id,mood='calm',mark=true)=>{const s=sprite(id,mood);return `<span class="person ${s.ok||!mark?'':'m-'+mood}"><img src="${s.src}" alt="" width="840" height="1536" draggable="false">${s.ok||!mark||!EMOTE[mood]?'':`<svg class="emote" viewBox="0 0 90 90" aria-hidden="true">${EMOTE[mood]}</svg>`}</span>`};
+const person=(id,mood='calm',mark=true)=>{const s=sprite(id,mood);return `<span class="person ${mark?'m-'+mood:''}"><img src="${s.src}" alt="" width="840" height="1536" draggable="false" decoding="sync">${s.ok||!mark||!EMOTE[mood]?'':`<svg class="emote" viewBox="0 0 90 90" aria-hidden="true">${EMOTE[mood]}</svg>`}</span>`};
 const face=(id,m)=>`<span class="face" style="background-image:url(${sprite(id,m).src})"></span>`;
 
 /* ---------- 場景 ---------- */

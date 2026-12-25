@@ -1,7 +1,8 @@
 /* 開場動畫：每個鏡頭 [秒數, 畫面]。配樂用程式即時合成，和鏡頭同一個拍子 */
 const OP_BEAT=.5; // 120 BPM
 const opBg=(k,o=.35)=>`<div class="op-bg">${scene(k)}</div><div class="op-dim" style="--o:${o}"></div>`;
-const opGirl=(id,k,line,i)=>[3.5*OP_BEAT,`<div class="shot" style="--c:${PEOPLE[id].c};--s:${i%2?-1:1};--d:2s">${opBg(k,.12)}<div class="op-band"></div><div class="op-p">${person(id,'calm',false)}</div><div class="op-n ${i%2?'r':'l'}"><b>${PEOPLE[id].n}</b><span>${line}</span></div><div class="op-w" style="animation-duration:.22s"></div></div>`];
+const OP_MOOD={rin:'calm',mio:'sad',akane:'happy',tsumugi:'shy',reina:'angry',ruri:'calm',yako:'smile'};
+const opGirl=(id,k,line,i)=>[3.5*OP_BEAT,`<div class="shot" style="--c:${PEOPLE[id].c};--s:${i%2?-1:1};--d:2s">${opBg(k,.12)}<div class="op-band"></div><div class="op-p">${person(id,OP_MOOD[id],false)}</div><div class="op-n ${i%2?'r':'l'}"><b>${PEOPLE[id].n}</b><span>${line}</span></div><div class="op-w" style="animation-duration:.22s"></div></div>`];
 const opSay=(k,o,x,d)=>[d,`<div class="shot" style="--s:1;--d:${d}s">${opBg(k,o)}<p class="op-say">${x}</p></div>`];
 const opShots=()=>[
   opSay('stairs',.45,'十二年前，我聽見了身後的聲音。',4),
@@ -14,7 +15,7 @@ const opShots=()=>[
   opGirl('reina','market','「才不是擔心妳。」',4),
   opGirl('ruri','archive','「不剪。因為那裡面有人在。」',5),
   opGirl('yako','balcony','「還沒有原諒喔。」',6),
-  [3.75,`<div class="shot" style="--s:-1;--d:4s">${opBg('snow',.1)}<div class="op-all">${['ruri','mio','tsumugi','rin','akane','reina','yako'].map((c,i)=>`<div class="${c==='rin'?'lead':''}" style="--i:${Math.abs(i-3)}">${person(c,'calm',false)}</div>`).join('')}</div><div class="op-w"></div></div>`],
+  [3.75,`<div class="shot" style="--s:-1;--d:4s">${opBg('snow',.1)}<div class="op-all">${['ruri','mio','tsumugi','rin','akane','reina','yako'].map((c,i)=>`<div class="${c==='rin'?'lead':''}" style="--i:${Math.abs(i-3)}">${person(c,'smile',false)}</div>`).join('')}</div><div class="op-w"></div></div>`],
   [6,`<div class="shot" style="--s:1;--d:8s">${opBg('key',BGIMG.includes('key')?.06:.4)}<h2 class="op-t ${BGIMG.includes('key')?'key':''}">${[...'十二月，回頭看'].map((c,i)=>`<i style="--i:${i}">${c}</i>`).join('')}</h2><div class="op-w"></div></div>`]
 ];
 let opAC;

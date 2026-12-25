@@ -199,7 +199,7 @@ $('title').classList.toggle('key',BGIMG.includes('key'));
 $('line').innerHTML=['ruri','mio','tsumugi','rin','akane','reina','yako'].map(c=>`<div class="${c==='rin'?'lead':''}">${person(c,'calm',false)}</div>`).join('');
 home();snow();
 // 標題顯示後，依序把其他背景先載好，換場景時不會閃
-addEventListener('load',async()=>{for(const k of BGIMG){const i=new Image;i.src=`bg/${k}.webp`;await i.decode().catch(()=>{})}});
+addEventListener('load',async()=>{for(const c in SPRITES)for(const m of SPRITES[c]){const i=new Image;i.src=`sprites/${c}-${m}.webp`;await i.decode().catch(()=>{});(window.keep=window.keep||[]).push(i)}for(const k of BGIMG){const i=new Image;i.src=`bg/${k}.webp`;await i.decode().catch(()=>{})}});
 window.claude?.hot?.snapshot(()=>({s:$('title').hidden?S:null}));
 const boot=d=>{if(d?.s)resume(d.s)};window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }

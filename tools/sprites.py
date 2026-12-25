@@ -5,7 +5,7 @@ from PIL import Image
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # 角色：(代號, 臉的中心 x)；以臉為中心裁成 840×1536，讓每個人站位一致
 WHO = {'凜':('rin',525),'澪':('mio',519),'茜':('akane',536),'紬':('tsumugi',505),'玲奈':('reina',529),'琉璃':('ruri',478),'夜子':('yako',495)}
-MOOD = {'平靜':'calm','微笑':'smile','開心':'happy','害羞':'shy','難過':'sad','生氣':'angry','驚訝':'surprised'}
+MOOD = {'平靜':'calm','微笑':'smile','開心':'happy','大笑':'happy','害羞':'shy','難過':'sad','生氣':'angry','驚訝':'surprised'}
 out = ROOT/'sprites'; out.mkdir(exist_ok=True)
 have = {v[0]:[] for v in WHO.values()}
 for f in sorted((ROOT/'art/立繪').glob('*.png')):
