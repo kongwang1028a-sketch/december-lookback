@@ -19,7 +19,8 @@
 
 ## 校稿與潤稿
 
-- `python3 tools/novel.py 小說.docx`：把劇本排成小說格式。
+- `python3 tools/novel_read.py 小說.docx`：閱讀版小說，沒有分支，從頭讀到尾。
+- `python3 tools/novel.py 校對稿.docx`：校對稿，列出所有選項與回頭看。
 - `python3 tools/polish.py export 資料夾`：輸出帶編號的潤稿包；潤好後用 `python3 tools/polish.py import 檔案…` 放回 `story.js`。
 
 ## 立繪檔名
