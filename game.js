@@ -100,17 +100,19 @@ function play(key,then,who=''){S.who=who;S.then=then;S.cast=[];S.mode='';S.mood=
 /* 流程 */
 function next(k){
   setSkip(false);
-  if(k==='day'){if(S.day>=DAYS.length)return choose('gift');return choose('map')}
-  if(k==='group')return play('group','day');
+  if(k==='gift')return choose('gift');
+  if(k==='day'){if(S.day<DAYS.length)return choose('map');const d=GIRLS.find(x=>S.ev[x]>2);return d?play(d+'4','gift',d):play('solo','gift')}
+  if(/^love[567]$/.test(k))return play(S.who+k[4],k==='love7'?'judge':'love'+(+k[4]+1),S.who);
+  if(k==='judge')return S.aff[S.who]>=13&&S.looks[S.who]>3?play(S.who+'True','end1',S.who):ending(0);
+  if(k==='group'||k==='cage'||k==='night')return play(k,'day');
   if(k==='pick'){S.eve=JSON.stringify({...S,eve:null,q:[],log:[]});return choose('eve')}
-  if(k==='good2')return play(S.who+'True','end1',S.who);
   if(k.startsWith('end'))return ending(+k.slice(3));
 }
 function choose(ph){
   S.phase=ph;S.cast=[];show('map');save();$('map').scrollTop=0;
   setBg(ph==='map'?'street':ph==='gift'?'arcade':'snow');
   $('week').innerHTML=DAYS.map((_,i)=>`<i class="${i<S.day?'d':i===S.day?'n':''}"></i>`).join('')+`<i class="${ph==='gift'?'n':ph==='eve'?'d':''}"></i><i class="${ph==='eve'?'n':''}"></i>`;
-  const card=(g,msg,off)=>`<button class="card" data-g="${g}" style="--c:${PEOPLE[g].c}" ${off?'disabled':''}><span class="pic">${face(g,S.aff[g]>=6?'shy':S.aff[g]>=3?'smile':'calm')}</span><span class="in"><h3>${PEOPLE[g].n}</h3><small>${PEOPLE[g].job}</small><q>${msg}</q><small>見過 ${S.ev[g]} 次</small><span class="hp" role="img" aria-label="好感 ${Math.min(100,S.aff[g]*10)}%"><i style="width:${Math.min(100,S.aff[g]*10)}%"></i></span></span></button>`;
+  const card=(g,msg,off)=>`<button class="card" data-g="${g}" style="--c:${PEOPLE[g].c}" ${off?'disabled':''}><span class="pic">${face(g,S.aff[g]>=6?'shy':S.aff[g]>=3?'smile':'calm')}</span><span class="in"><h3>${PEOPLE[g].n}</h3><small>${PEOPLE[g].job}</small><q>${msg}</q><small>見過 ${S.ev[g]} 次</small><span class="hp" role="img" aria-label="好感 ${Math.min(100,S.aff[g]*8)}%"><i style="width:${Math.min(100,S.aff[g]*8)}%"></i></span></span></button>`;
   if(ph==='map'){
     $('mapH').textContent=DAYS[S.day]+'　下班後';
     $('mapP').textContent=`手機裡有幾則訊息。平安夜以前，還有 ${DAYS.length-S.day} 個晚上。${S.day===0?'每個人最多見三次面，見滿三次才來得及好好說出口。':''}`;
@@ -126,11 +128,11 @@ function choose(ph){
 $('mapC').onclick=e=>{
   const b=e.target.closest('.card');if(!b||b.disabled)return;const g=b.dataset.g;
   if(S.phase==='gift'){S.gift=b.dataset.gift;return play('eve','pick')}
-  if(S.phase==='map'){S.ev[g]++;S.day++;return play(g+S.ev[g],S.day===2?'group':'day',g)}
+  if(S.phase==='map'){S.ev[g]++;S.day++;return play(g+S.ev[g],({1:'cage',2:'group',4:'night'})[S.day]||'day',g)}
   if(g==='all')return play('together','end3');
   const ok=S.gift===PEOPLE[g].gift;if(ok)S.aff[g]+=2;
-  const love=S.ev[g]>2&&S.aff[g]>=6,tru=love&&S.aff[g]>=10&&S.looks[g]>2;
-  S.mood={};S.who=g;S.then=tru?'good2':love?'end0':'end2';S.cast=[];S.mode='';
+  const love=S.ev[g]>2&&S.aff[g]>=7;
+  S.mood={};S.who=g;S.then=love?'love5':'end2';S.cast=[];S.mode='';
   const main=parse(STORY[g+(love?'Good':'Miss')]);
   // 送禮放在最前面
   const i=main.findIndex(o=>o.t==='pair'||o.t==='cast');
@@ -142,7 +144,7 @@ function ending(k){
   if(k===1)found[g+0]=1;found[g+k]=1;put('-ends',found);
   const n=Object.keys(found).length;
   $('eK').textContent=k===3?'大家的結局':PEOPLE[g].n+'　'+KIND[k];$('eN').textContent=k===3?'七個人的教室':ENDS[g][k];
-  const why=k===0?(S.looks[g]<3?'有幾次，她還站在妳身後。下次記得每一次都回頭。':'再多懂她一點，故事會走到好幾年後。'):k===2?(S.ev[g]<3?'還差一次見面。三次，才來得及說出口。':'有些話，她在等妳問得更仔細一點。'):k===3?'沒有誰是多出來的。':'後來，她們一直都在回頭看得見的地方。';
+  const why=k===0?(S.looks[g]<4?'有幾次，她還站在妳身後。下次記得每一次都回頭。':'再多懂她一點，故事會走到好幾年後。'):k===2?(S.ev[g]<3?'還差一次見面。三次，才來得及說出口。':'有些話，她在等妳問得更仔細一點。'):k===3?'沒有誰是多出來的。':'後來，她們一直都在回頭看得見的地方。';
   $('eT').textContent=`${why}　已收集 ${n}／19 個結局。`;$('eEve').hidden=!S.eve;save();
 }
 /* 功能列 */
@@ -154,7 +156,8 @@ const open=(h)=>{setSkip(false);clearTimeout(timer);$('dH').textContent=h;$('dB'
 $('dX').onclick=()=>$('dlgx').close();$('dlgx').onclick=e=>{if(e.target===$('dlgx'))$('dlgx').close()};
 $('dlgx').onclose=()=>{if(auto&&S&&!$('play').hidden)sched(900)};
 $('bLog').onclick=()=>{open('回顧');for(const[w,x]of S.log){const p=document.createElement('p');if(w){const b=document.createElement('b');b.textContent=PEOPLE[w].n;b.style.color=PEOPLE[w].c;p.append(b)}p.append(x);$('dB').append(p)}$('dlgx').scrollTop=1e6};
-const label=s=>s?`${s.phase==='eve'||s.phase==='end'||s.then==='pick'||s.then?.startsWith('end')||s.then==='good2'?'平安夜':s.phase==='gift'?'十二月二十三日':s.log.length&&!s.day&&s.phase==='play'?'序章':DAYS[Math.min(s.phase==='map'?s.day:Math.max(0,s.day-1),4)]}${s.who?'　'+PEOPLE[s.who].n:''}`:'空的';
+const label=s=>{if(!s)return '空的';const w=s.who?'　'+PEOPLE[s.who].n:'',t=s.then||'';
+  return (s.phase==='end'?'結局':/^(love|judge|end1)/.test(t)&&s.phase==='play'?(t==='love5'?'平安夜':t==='end1'?'幾年後':'交往之後'):s.phase==='eve'||t==='pick'||t.startsWith('end')?'平安夜':s.phase==='gift'?'十二月二十三日':t==='gift'?'十二月二十二日':s.log.length&&!s.day&&s.phase==='play'?'序章':DAYS[Math.min(s.phase==='map'?s.day:Math.max(0,s.day-1),4)])+w};
 function slots(canSave){
   open(canSave?'存檔與讀取':'讀取');
   for(let i=1;i<4;i++){const s=get('-slot'+i),d=document.createElement('div');d.className='slot';d.innerHTML=`<span></span>`;d.firstChild.textContent=`${i}　${label(s)}`;

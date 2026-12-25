@@ -13,7 +13,7 @@ with sync_playwright() as p:
         def walk(girls,best,lookb,gift,eve,shots={}):
             g.click('#start') if g.is_visible('#start') else g.click('#eAgain')
             gi=0
-            for i in range(3000):
+            for i in range(6000):
                 st=g.evaluate("""()=>{const v=i=>!document.getElementById(i).hidden;return{end:v('end'),map:v('map'),ch:document.querySelectorAll('#opts button').length,look:document.getElementById('look').className==='on',txt:document.getElementById('txt').textContent.length,ph:document.getElementById('cast').className,n:document.getElementById('cast').children.length,h:document.getElementById('mapH').textContent,d:v('day')}}""")
                 if st['end']: return g.inner_text('#end')
                 def snap(k):

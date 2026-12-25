@@ -17,7 +17,7 @@ for f in sorted((ROOT/'art/立繪').glob('*.png')):
     k, cx = WHO[n]
     im.crop((cx-420,0,cx+420,1536)).save(out/f'{k}-{MOOD[m]}.webp', quality=88, method=6)
     have[k].append(MOOD[m])
-PLACE = {'西側樓梯':'stairs','居酒屋':'izakaya','醫院頂樓':'roof','河邊跑道':'track','凜的房間':'room','商店街':'arcade','舊書店':'books','深夜超市':'market','車站前街道':'street','公文書館':'archive','番茄陽台':'balcony','舊校舍教室':'oldschool','雪夜校門口':'snow','南方海邊':'sea','主視覺':'key'}
+PLACE = {'西側樓梯':'stairs','居酒屋':'izakaya','醫院頂樓':'roof','河邊跑道':'track','凜的房間':'room','商店街':'arcade','舊書店':'books','深夜超市':'market','車站前街道':'street','公文書館':'archive','番茄陽台':'balcony','舊校舍教室':'oldschool','雪夜校門口':'snow','南方海邊':'sea','主視覺':'key','舊監獄':'cage'}
 (ROOT/'bg').mkdir(exist_ok=True); bgs = []
 for f in sorted((ROOT/'art/背景').glob('*.png')):
     n = f.stem.removeprefix('背景_')
