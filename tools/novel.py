@@ -47,6 +47,7 @@ def prose(ops,st=None):
             para(o['x']); para('◆ 回頭看（按下按鈕才會看到）',b=True); prose(o['r'],{**st,'mood':dict(st['mood']),'last':None}); para('◆ 回頭看結束',b=True); st['last']=None
         k+=1
 def front():
+    d.add_heading('十二月，回頭看｜小說校對稿',0)
     d.add_heading('讀之前',1)
     for x in ['這份稿子的敘述和台詞，都是遊戲裡的原文。「澪笑了笑」「我說」這類說話提示，是整理成小說時加的，遊戲裡用立繪和名牌表示，不會出現。','◇ 是玩家的選擇，每次只會看到其中一條。◆ 是「回頭看」，沒按按鈕就不會看到。','五個晚上由玩家決定見誰，所以六條路線各自獨立，可以分開讀。']: d.add_paragraph(x)
     d.add_heading('需要你決定的四件事',1)
