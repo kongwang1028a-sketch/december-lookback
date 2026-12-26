@@ -10,6 +10,7 @@ D=json.loads(subprocess.check_output(['node',R/'dump.js'])); P=D['people']; S=D[
 N={'rin':'我','mio':'澪','akane':'茜','tsumugi':'紬','reina':'玲奈','ruri':'琉璃','yako':'夜子'}
 # 選項在小說裡的寫法；沒列出的，直接當成凜說的話
 ACT={'cage#0':'我大喊：「大家！幫我！」','akane3#0':'','akane4#0':'我坐到客人的椅子上，說：「我痛。三分。」','tsumugi4#0':'我走到她身邊，踩上灰色的那一排。','ruri4#1':'我握住她那隻拿著錄音機的手。','yako1#0':'我沒有說話，只把椅子往旁邊挪了一點。','yako4#0':'我把毛毯蓋到她腿上，再繼續剪番茄。'}
+FIX={'night#0':2} # 好感相同時，小說用哪一個選項
 ASK=['我先去找了{}。','然後，我去找{}。','最後是{}。']
 TITLE={'mio':['布丁變大了','先不要想我','三匙糖','很吵的鬧鐘','有關係','御堂同學','請按鈴','六階樓梯','南方的十二月'],
 'akane':['很鹹的飯糰','兩坪半','九分','今天的我','沒有風','錯過的煙火','三天','線香花火','零到十'],
@@ -48,7 +49,7 @@ def flat(key,ops):
             if o['o'][0]['x'].startswith('去找'):
                 for i,c in enumerate(o['o']): out+=[{'t':'say','w':'','x':ASK[i].format(c['x'][2:])}]+c['r']+[{'t':'gap'}] 
             else:
-                a=[c['a'] for c in o['o']]; c=o['o'][a.index(max(a))]; k=f'{key}#{n}'; x=c['x']
+                a=[c['a'] or max(c.get('e',{}).values(),default=0) for c in o['o']]; c=o['o'][a.index(max(a))]; k=f'{key}#{n}'; c=o['o'][FIX[k]] if k in FIX else c; x=c['x']
                 if k in ACT:
                     if ACT[k]: out.append({'t':'say','w':'','x':ACT[k]})
                 else: out.append({'t':'say','w':'rin','m':'calm','x':x[1:-1] if x[0]=='「' and x[-1]=='」' else x})
@@ -89,11 +90,18 @@ def prose(key,ops=None):
             para(q); body=True; mood[w]=run[-1]['m']; last=w; prev=None
         k+=1
 H=lambda x,l=1:d.add_heading(x,l)
+def chapters(a,b): # 手寫的共同篇章節（novel/共同篇.md）
+    for c in (R.parent/'novel/共同篇.md').read_text(encoding='utf-8').split('\n## ')[1:][a:b]:
+        t,*ls=c.split('\n'); H(t,2)
+        for l in ls:
+            if l.strip(): para(l.strip('* '),b=l.startswith('**'))
 def build(out):
     H('十二月，回頭看',0)
     para('前面是七個人共同的故事。後面六篇，是六種不同的十二月，可以照喜歡的順序讀。')
     H('七個人的十二月')
-    for t,k in(('序章　十年後','prologue'),('開學日的夢','cage'),('大掃除','group'),('停電的晚上','night'),('開放日','eve')): H(t,2); prose(k)
+    for t,k in(('序章　十年後','prologue'),('開學日的夢','cage'),(0,4),('大掃除','group'),(4,6),('停電的晚上','night'),('開放日','eve')):
+        if isinstance(t,str): H(t,2); prose(k)
+        else: chapters(t,k)
     for g in ['mio','akane','tsumugi','reina','ruri','yako']:
         H(P[g]['n']+'篇'); tt=TITLE[g]
         for i in range(4):
