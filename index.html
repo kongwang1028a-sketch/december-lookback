@@ -57,7 +57,7 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:bala
 #me{flex:none;width:96px;height:112px;overflow:hidden;border-radius:8px;background:#eccabf;align-self:center}
 #say{flex:1;display:flex;flex-direction:column}#txt{flex:1;font-size:clamp(17px,2.3vw,20px);line-height:1.75;min-height:3.5em}#box.nar #txt{color:#5a3f4c}
 #ft{display:flex;justify-content:space-between;align-items:center;margin:2px -8px 0}
-#look,#next{border-radius:6px;padding:4px 14px;font-size:16px}#look{color:#8c7480}#look.on{background:var(--red);color:#fff;font-weight:700;animation:pulse 1.6s infinite}#next{font-weight:700;color:var(--red)}
+#look,#next{border-radius:6px;padding:4px 14px;font-size:16px}#look{color:#8c7480}#look.on{background:var(--red);color:#fff;font-weight:700;animation:pulse 1.6s 5;box-shadow:0 0 0 6px #c3203a33}#next{font-weight:700;color:var(--red)}
 #look:hover:not(.on),#next:hover{background:#f6e3da}
 #look,#next{flex:none}#tip{position:relative;margin:0 auto 0 18px;background:var(--ink);color:#fff;border-radius:6px;padding:7px 14px;font-size:16px;line-height:1.45;animation:tip .3s both}#tip[hidden]{display:none}#tip::before{content:"";position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right-color:var(--ink)}
 @keyframes tip{from{transform:translateX(-10px);opacity:0}}

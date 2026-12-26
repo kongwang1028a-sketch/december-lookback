@@ -31,7 +31,7 @@ function line(s){
 }
 /* 畫面 */
 let shownBg='';
-const setBg=k=>{$('bg').className=$('title').hidden&&!BGIMG.includes(k)?'soft':'';if(k!==shownBg){$('bg').innerHTML=scene(k);shownBg=k}};
+const setBg=k=>{$('bg').className=$('title').hidden&&!BGIMG.includes(k)?'soft':'';if(k!==shownBg){$('bg').innerHTML=scene(k);shownBg=k;wake()}};
 const show=id=>{for(const k of['title','play','map','end'])$(k).hidden=k!==id;$('bar').hidden=id==='title';for(const b of['bAuto','bSkip','bSave'])$(b).hidden=id==='end'||(id!=='play'&&b!=='bSave')};
 let castKey='';
 function drawCast(w){
@@ -300,14 +300,23 @@ $('bVol').onclick=$('volT').onclick=volume;
 /* 雪 */
 const cv=$('snow'),cx=cv.getContext('2d'),fl=[...Array(70)].map(()=>[Math.random(),Math.random(),1+Math.random()*2.4]);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function snow(){
-  const on=(shownBg==='snow'||shownBg==='key')&&$('op').hidden,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-  cx.clearRect(0,0,w,h);if(on){cx.fillStyle='#fff';cx.beginPath();for(const f of fl){f[1]=(f[1]+f[2]*.0006)%1;const x=(f[0]*w+Math.sin(f[1]*9+f[2])*18),y=f[1]*h;cx.moveTo(x+f[2],y);cx.arc(x,y,f[2],0,7)}cx.fill()}
-  if(!still)requestAnimationFrame(snow);
+// 只有看得見雪的時候才畫，一秒最多三十張；其他時候整個停下來，不佔顯示卡
+let snowing=0,snowAt=0;
+const snowOn=()=>(shownBg==='snow'||shownBg==='key')&&$('op').hidden&&!document.hidden&&!$('dlgx').open;
+function snow(now=0){
+  snowing=0;const on=snowOn();
+  if(!on&&(shownBg==='snow'||shownBg==='key')&&$('op').hidden)return; // 開著視窗或切走分頁：畫面停在原地
+  if(!on){if(cv.width>1)cv.width=cv.height=1;cv.hidden=true;return}
+  if(!still)snowing=requestAnimationFrame(snow);
+  if(now-snowAt<32&&!still)return;const dt=Math.min(6,snowAt?(now-snowAt)/16.7:1);snowAt=now;
+  cv.hidden=false;const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  cx.clearRect(0,0,w,h);cx.fillStyle='#fff';cx.beginPath();for(const f of fl){f[1]=(f[1]+f[2]*.0006*dt)%1;const x=(f[0]*w+Math.sin(f[1]*9+f[2])*18),y=f[1]*h;cx.moveTo(x+f[2],y);cx.arc(x,y,f[2],0,7)}cx.fill();
 }
+const wake=()=>{if(!snowing)snowing=requestAnimationFrame(snow)};
+document.addEventListener('visibilitychange',wake);$('dlgx').addEventListener('close',wake);addEventListener('resize',wake);new MutationObserver(wake).observe($('op'),{attributes:true,attributeFilter:['hidden']});
 $('title').classList.toggle('key',BGIMG.includes('key'));
 $('line').innerHTML=['ruri','mio','tsumugi','rin','akane','reina','yako'].map(c=>`<div class="${c==='rin'?'lead':''}">${person(c,'calm',false)}</div>`).join('');
-home();snow();
+home();
 // 標題顯示後，依序把其他背景先載好，換場景時不會閃
 addEventListener('load',async()=>{for(const c in SPRITES)for(const m of SPRITES[c]){const i=new Image;i.src=`sprites/${c}-${m}.webp`;await i.decode().catch(()=>{});(window.keep=window.keep||[]).push(i)}for(const k of BGIMG){const i=new Image;i.src=`bg/${k}.webp`;await i.decode().catch(()=>{})}});
 window.claude?.hot?.snapshot(()=>({s:$('title').hidden?S:null}));
