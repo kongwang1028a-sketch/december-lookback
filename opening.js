@@ -20,7 +20,7 @@ const opShots=()=>[
 ];
 let opAC;
 function opMusic(total){ // 回傳音量節點，方便靜音與淡出
-  const A=opAC,out=A.createGain(),t0=A.currentTime+.08;out.gain.value=.9;out.connect(A.destination);
+  const A=opAC,out=A.createGain(),t0=A.currentTime+.08;out.gain.value=.9;out.connect(SND.bus.music);
   const dl=A.createDelay(),fb=A.createGain(),wet=A.createGain();dl.delayTime.value=.375;fb.gain.value=.32;wet.gain.value=.28;dl.connect(fb).connect(dl);dl.connect(wet).connect(out);
   const tone=(t,s,v,l,type='triangle')=>{const o=A.createOscillator(),g=A.createGain(),x=t0+t;o.type=type;o.frequency.value=261.63*2**(s/12);g.gain.setValueAtTime(0,x);g.gain.linearRampToValueAtTime(v,x+.012);g.gain.exponentialRampToValueAtTime(.0005,x+l);o.connect(g);g.connect(out);g.connect(dl);o.start(x);o.stop(x+l+.05)};
   const nb=A.createBuffer(1,A.sampleRate*.3,A.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -41,11 +41,11 @@ function opMusic(total){ // 回傳音量節點，方便靜音與淡出
 function playOpening(done){
   const $=i=>document.getElementById(i),shots=opShots(),total=shots.reduce((a,s)=>a+s[0],0),timers=[];let out=null,raf=0,over=false,mute=$('opM').getAttribute('aria-pressed')==='false';
   const setMute=()=>{$('opM').setAttribute('aria-pressed',!mute);$('opM').textContent='聲音：'+(mute?'關':'開');if(out)out.gain.setTargetAtTime(mute?0:.9,opAC.currentTime,.05)};
-  const finish=()=>{if(over)return;over=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);removeEventListener('keydown',key);if(out){const o=out;o.gain.setTargetAtTime(0,opAC.currentTime,.25);setTimeout(()=>o.disconnect(),1500)}$('op').hidden=true;$('opV').innerHTML='';done()};
+  const finish=()=>{if(over)return;over=true;timers.forEach(clearTimeout);cancelAnimationFrame(raf);removeEventListener('keydown',key);if(out){const o=out;o.gain.setTargetAtTime(0,opAC.currentTime,.25);setTimeout(()=>o.disconnect(),1500)}$('op').hidden=true;$('opV').innerHTML='';setTimeout(()=>{if($('op').hidden)SND.hold(false)},900);done()};
   const key=e=>{if(e.key==='Escape'){e.preventDefault();finish()}};
   addEventListener('keydown',key);$('opX').onclick=finish;$('opM').onclick=()=>{mute=!mute;setMute()};
   $('opV').innerHTML='';$('op').hidden=false;$('opX').focus({preventScroll:true});
-  try{opAC=opAC||new AudioContext();opAC.resume()}catch{}
+  opAC=SND.ctx();SND.hold(true);
   // 圖片先載好再開始，最多等五秒
   const ims=[...new Set(shots.flatMap(s=>[...s[1].matchAll(/src="([^"]+)"/g)].map(m=>m[1])))].map(u=>{const i=new Image;i.src=u;return i.decode().catch(()=>{})});
   Promise.race([Promise.all(ims),new Promise(r=>setTimeout(r,5000))]).then(()=>{

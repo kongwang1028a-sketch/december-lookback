@@ -38,7 +38,7 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:bala
 </style>
 <main id="title" class="scr"><h1>十二月，回頭看</h1>
 <p>二十二歲，大家剛畢業，剛開始工作。離平安夜還有不到一個月，御堂凜想見一個人。</p>
-<div class="row"><button class="main" id="start">開始新的十二月</button><button class="sub" id="cont" hidden>繼續</button><button class="sub" id="opB">開場動畫</button><button class="sub" id="loadT">讀取</button><button class="sub" id="galT">結局</button></div>
+<div class="row"><button class="main" id="start">開始新的十二月</button><button class="sub" id="cont" hidden>繼續</button><button class="sub" id="opB">開場動畫</button><button class="sub" id="loadT">讀取</button><button class="sub" id="galT">結局</button><button class="sub" id="volT">音量</button></div>
 <div id="line" aria-hidden="true"></div></main>
 
 <style>
@@ -59,6 +59,9 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:bala
 #ft{display:flex;justify-content:space-between;align-items:center;margin:2px -8px 0}
 #look,#next{border-radius:6px;padding:4px 14px;font-size:16px}#look{color:#8c7480}#look.on{background:var(--red);color:#fff;font-weight:700;animation:pulse 1.6s infinite}#next{font-weight:700;color:var(--red)}
 #look:hover:not(.on),#next:hover{background:#f6e3da}
+#look,#next{flex:none}#tip{position:relative;margin:0 auto 0 18px;background:var(--ink);color:#fff;border-radius:6px;padding:7px 14px;font-size:16px;line-height:1.45;animation:tip .3s both}#tip[hidden]{display:none}#tip::before{content:"";position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right-color:var(--ink)}
+@keyframes tip{from{transform:translateX(-10px);opacity:0}}
+@media(max-width:600px){#tip{margin-left:14px;padding:6px 10px;font-size:14px}}
 @keyframes pulse{50%{box-shadow:0 0 0 8px #c3203a33}}
 #opts{display:grid;gap:10px;margin-bottom:34px}#opts button{background:var(--paper);border-radius:8px;padding:12px 20px;font-size:18px;font-weight:500;text-align:left;box-shadow:0 4px 0 #2e1a2655}#opts button:hover{background:var(--red);color:#fff}
 #day{position:absolute;inset:0;display:grid;place-content:center;background:#4b2438d9;color:#fff;font:700 clamp(28px,5vw,46px)/1.4 var(--disp);text-align:center;padding:20px;z-index:3;width:100%}
@@ -66,9 +69,9 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:bala
 @media(max-width:600px){#box{padding:24px 16px 8px;min-height:190px}#me{width:64px;height:84px}#bar{gap:3px}#bar button{padding:4px 9px}}
 </style>
 <section id="play" class="scr" hidden aria-label="劇情"><div id="cast"></div>
-<div id="dlg"><div id="opts" role="group" aria-label="選項"></div><div id="box"><b id="who"></b><div id="me"></div><div id="say"><p id="txt" aria-live="polite"></p><div id="ft"><button id="look">回頭看</button><button id="next">繼續</button></div></div></div></div>
+<div id="dlg"><div id="opts" role="group" aria-label="選項"></div><div id="optT" hidden><button id="optS">在這個選項存檔</button></div><div id="box"><b id="who"></b><div id="me"></div><div id="say"><p id="txt" aria-live="polite"></p><div id="ft"><button id="look">回頭看</button><span id="tip" role="status" hidden></span><button id="next">繼續</button></div></div></div></div>
 <button id="day" hidden></button></section>
-<nav id="bar" hidden aria-label="遊戲功能"><button id="bAuto" aria-pressed="false">自動</button><button id="bSkip" aria-pressed="false">快轉</button><button id="bLog">回顧</button><button id="bSave">存檔</button><button id="bMus" aria-pressed="false">音樂</button><button id="bHome">標題</button></nav>
+<nav id="bar" hidden aria-label="遊戲功能"><button id="bAuto" aria-pressed="false">自動</button><button id="bSkip" aria-pressed="false">快轉</button><button id="bLog">回顧</button><button id="bSave">存檔</button><button id="bVol">音量</button><button id="bHome">標題</button></nav>
 
 <style>
 .sheet{background:#4b2438c4;color:#fff;padding:66px max(16px,4vw) 28px}.sheet>*{max-width:1120px;margin-inline:auto}
@@ -117,10 +120,21 @@ img[src*='bg/key']{object-position:78% 50%}.op-t.key{right:32%;font-size:clamp(4
 dialog{border:0;border-radius:12px;background:var(--paper);color:var(--ink);width:min(760px,calc(100% - 24px));max-height:86%;padding:20px 22px}dialog::backdrop{background:#2e1a26b8}
 dialog header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}dialog h2{font-size:28px}
 #dB p{margin-bottom:10px}#dB p b{display:block;font-size:15px}
-.slot{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #ecd9d2}.slot span{flex:1}.slot button{background:var(--rose);border-radius:6px;padding:4px 16px}.slot button:disabled{opacity:.4}
+dialog.wide{width:min(1080px,calc(100% - 24px))}dialog header{position:sticky;top:-20px;background:var(--paper);z-index:2;margin:-20px -22px 10px;padding:16px 22px 10px}
+.pages{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.pages button{flex:1;min-width:84px;border-radius:6px;background:#f3e2da;font-variant-numeric:tabular-nums}.pages button[aria-pressed=true]{background:var(--red);color:#fff;font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:8px}
+.slot{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fff;border-radius:8px;box-shadow:inset 0 0 0 1px #ecd9d2;min-height:84px;line-height:1.4}.slot.empty{background:none;color:#7d6570}
+.slot>b{flex:none;width:40px;text-align:center;font:700 19px/1.9 var(--disp);border-radius:6px;background:var(--c,#8c7480);color:#fff}.slot.empty>b{background:#ecd9d2;color:#6d5260}
+.slot .inf{flex:1;display:grid}.slot strong{font-size:16px}.slot.empty strong{font-weight:400}.slot em{font-style:normal;font-size:14px;color:#6d5260;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slot small{font-size:13px;color:#7d6570;font-variant-numeric:tabular-nums}
+.slot .act{flex:none;display:flex;gap:4px}.slot button,.lastch button{color:var(--ink);background:var(--rose);border-radius:6px;padding:4px 12px;font-size:15px;white-space:nowrap}.slot button.del{background:none;color:#8a4a5a;padding:4px 6px}.slot button.sure{background:var(--red);color:#fff}
+.lastch{display:flex;align-items:center;gap:10px;background:#f9ebe4;border-radius:8px;padding:8px 12px;margin-bottom:12px}.lastch span{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vol{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ecd9d2}.vol label{flex:none;width:11em;font-weight:700;line-height:1.35}.vol small{display:block;font-size:14px;font-weight:400;color:#6d5260}.vol input{flex:1;accent-color:var(--red);height:44px}.vol button{width:44px;border-radius:6px;background:var(--rose);font-size:20px}.vol output{width:2.4em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;gap:10px;min-height:52px;margin-top:4px}.tog input{width:22px;height:22px;accent-color:var(--red)}
+#optT{display:flex;justify-content:flex-end;margin:-22px 0 12px}#optT[hidden]{display:none}#optT button{background:#2e1a26c9;color:#fff;border-radius:6px;padding:4px 16px;font-size:15px}#optT button:hover{background:#6b3450}
+@media(max-width:600px){.vol{flex-wrap:wrap}.vol label{width:100%}.slot{flex-wrap:wrap}.slot .inf{flex:1 1 60%}.slot .act{width:100%;justify-content:flex-end}.slot.empty{min-height:62px;flex-wrap:nowrap}.slot.empty .act{width:auto}#bar button{padding:4px 7px;font-size:14px}}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}.gal div{background:var(--c);color:#fff;border-radius:8px;padding:12px;min-height:92px;line-height:1.4}.gal div.no{background:#e6d5cf;color:#6d5260}.gal b{display:block;font:700 19px/1.3 var(--disp)}.gal small{font-size:14px}
 </style>
 <dialog id="dlgx"><header><h2 id="dH"></h2><button class="sub" id="dX" style="background:var(--rose)">關閉</button></header><div id="dB"></div></dialog>
 <div id="toast" hidden role="status"></div>
-<script src="sprites.js"></script><script src="story.js"></script><script src="art.js"></script><script src="opening.js"></script><script src="game.js"></script>
+<script src="sprites.js"></script><script src="story.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="opening.js"></script><script src="game.js"></script>
 </body></html>

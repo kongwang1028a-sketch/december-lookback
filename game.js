@@ -6,7 +6,7 @@ const KIND=['戀人結局','真結局','錯過'];
 const THANKS={mio:'mio shy: 好長……整個手都可以藏進來。凜，妳一直都有在看呢。',akane:'akane surprised: 秤！……這是在說我的飯糰吧！絕對是吧！！我會用的！！',tsumugi:'tsumugi happy: 十、十二枝……。可以寫不出來十二次了。謝、謝謝妳。',reina:'reina shy: ……按鍵很好按。才、才不是因為妳送的才這麼說。',ruri:'ruri surprised: 空白的……。確認。第一卷要錄什麼，已經決定了。',yako:'yako surprised: ……淡紫色的，還有葉子。……御堂同學，這種時候應該先預告喔。會來不及說笑話呢。'};
 /* 存取 */
 const KEY='december-lookback';
-const get=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}};
+const get=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch{return false}},del=k=>{try{localStorage.removeItem(KEY+k)}catch{}};
 let S=null,found=get('-ends')||{},auto=false,skip=false,typing=0,timer=0,full='';
 const fresh=()=>({phase:'play',q:[],then:'day',bg:'stairs',cast:[],mood:{},mode:'',day:0,aff:Object.fromEntries(GIRLS.map(g=>[g,0])),ev:Object.fromEntries(GIRLS.map(g=>[g,0])),looks:Object.fromEntries(GIRLS.map(g=>[g,0])),gift:'',who:'',log:[],eve:null});
 /* 劇本解析 */
@@ -48,15 +48,15 @@ function run(isNew=true){
     if(o.t==='bg'){S.bg=o.v[0];S.mode='';if(S.cast.length)S.cast=[]}
     else if(o.t==='cast'){S.cast=o.v;S.mode=''}
     else if(o.t==='pair'){S.cast=['rin',o.v[0]];S.mode='pair';S.mood.rin='smile'}
-    else if(o.t==='phone'){S.cast=o.v;S.mode='phone'}
+    else if(o.t==='phone'){S.cast=o.v;S.mode='phone';if(isNew&&!skip)SND.sfx('phone')}
     else if(o.t==='clear'){S.cast=[];S.mode=''}
     else break;
     S.q.shift();
   }
   S.phase='play';show('play');setBg(S.bg);
   const o=S.q[0];
-  $('opts').innerHTML='';$('day').hidden=true;$('box').hidden=false;$('look').className='';$('next').hidden=false;
-  if(o.t==='day'){drawCast();$('box').hidden=true;$('day').hidden=false;$('day').textContent=o.x;stopType();sched(1500)}
+  $('opts').innerHTML='';$('optT').hidden=o.t!=='ch';$('day').hidden=true;$('box').hidden=false;$('look').className='';tip();$('next').hidden=false;
+  if(o.t==='day'){drawCast();$('box').hidden=true;$('day').hidden=false;$('day').textContent=o.x;if(isNew&&!skip)SND.sfx('day');stopType();sched(1500)}
   else if(o.t==='ch'){
     drawCast();$('box').hidden=true;stopType();setSkip(false);
     o.o.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.x;b.onclick=e=>{e.stopPropagation();pick(i)};$('opts').append(b)});
@@ -70,7 +70,7 @@ function run(isNew=true){
     if(w){$('who').textContent=PEOPLE[w].n;$('who').style.background=PEOPLE[w].c}
     const me=w==='rin'&&!S.cast.includes('rin');$('me').hidden=!me;if(me)$('me').innerHTML=face('rin',o.m);
     if(isNew){S.log.push([w,o.x]);if(S.log.length>90)S.log.shift()}
-    if(o.t==='look'){$('look').className='on';setSkip(false);if(!get('-hint')){toast('「回頭看」亮起來了。按下去，或是繼續往前走。');put('-hint',1)}}
+    if(o.t==='look'){$('look').className='on';setSkip(false);if(!get('-looked'))tip('按這裡回頭看。不想回頭，就按「繼續」。')}
     type(o.x);
   }
   save();
@@ -89,12 +89,13 @@ function adv(){
   S.q.shift();run();
 }
 const give=(to,n)=>{for(const g of to==='all'?GIRLS:[to])if(g in S.aff)S.aff[g]+=n};
-function pick(i){const o=S.q.shift().o[i];S.log.push(['rin','（選擇）'+o.x]);if(o.a)give(o.to||S.who,o.a);S.q.unshift(...o.r);run()}
+function pick(i){put('-choice',rec());SND.sfx('pick');const o=S.q.shift().o[i];S.log.push(['rin','（選擇）'+o.x]);if(o.a)give(o.to||S.who,o.a);S.q.unshift(...o.r);run()}
 const NOBODY=['身後沒有人。','只有自己的影子。','路燈剛剛亮起來。','什麼都沒有。不過，確認過了。'];
 function look(){
   const o=S.q[0];
-  if(o?.t!=='look')return toast(NOBODY[Math.random()*NOBODY.length|0]);
-  stopType();if(S.who in S.looks)S.looks[S.who]++;give(S.who||'yako',1);S.q.splice(0,1,...o.r);run();
+  if(o?.t!=='look'){SND.sfx('none');return tip(NOBODY[Math.random()*NOBODY.length|0],3200)}
+  put('-looked',1);
+  SND.sfx('look');  stopType();if(S.who in S.looks)S.looks[S.who]++;give(S.who||'yako',1);S.q.splice(0,1,...o.r);run();
 }
 function play(key,then,who=''){S.who=who;S.then=then;S.cast=[];S.mode='';S.mood={};S.q=parse(STORY[key]);run()}
 /* 流程 */
@@ -126,7 +127,7 @@ function choose(ph){
   }
 }
 $('mapC').onclick=e=>{
-  const b=e.target.closest('.card');if(!b||b.disabled)return;const g=b.dataset.g;
+  const b=e.target.closest('.card');if(!b||b.disabled)return;SND.sfx('pick');const g=b.dataset.g;
   if(S.phase==='gift'){S.gift=b.dataset.gift;return play('eve','pick')}
   if(S.phase==='map'){S.ev[g]++;S.day++;return play(g+S.ev[g],({1:'cage',2:'group',4:'night'})[S.day]||'day',g)}
   if(g==='all')return play('together','end3');
@@ -140,7 +141,7 @@ $('mapC').onclick=e=>{
   S.q=main;run();
 };
 function ending(k){
-  const g=k===3?'all':S.who;S.phase='end';S.endk=k;show('end');setBg(S.bg);
+  const g=k===3?'all':S.who;if(S.phase!=='end')SND.sfx('end');S.phase='end';S.endk=k;show('end');setBg(S.bg);
   if(k===1)found[g+0]=1;found[g+k]=1;put('-ends',found);
   const n=Object.keys(found).length;
   $('eK').textContent=k===3?'大家的結局':PEOPLE[g].n+'　'+KIND[k];$('eN').textContent=k===3?'七個人的教室':ENDS[g][k];
@@ -149,47 +150,76 @@ function ending(k){
 }
 /* 功能列 */
 let toastT;const toast=x=>{$('toast').textContent=x;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2400)};
+// 按鈕旁邊的小提示。沒有給時間，就一直留到離開這一句
+let tipT;const tip=(x,ms)=>{clearTimeout(tipT);$('tip').hidden=!x;$('tip').textContent=x||'';if(ms)tipT=setTimeout(()=>$('tip').hidden=true,ms)};
 const setSkip=v=>{skip=v;$('bSkip').setAttribute('aria-pressed',v)},setAuto=v=>{auto=v;$('bAuto').setAttribute('aria-pressed',v)};
 $('bSkip').onclick=()=>{setSkip(!skip);if(skip)adv();else clearTimeout(timer)};
 $('bAuto').onclick=()=>{setAuto(!auto);if(auto&&!typing)sched(600);else if(!auto)clearTimeout(timer)};
-const open=(h)=>{setSkip(false);clearTimeout(timer);$('dH').textContent=h;$('dB').innerHTML='';$('dlgx').showModal()};
+const open=(h,cls='')=>{SND.sfx('page');$('dlgx').className=cls;setSkip(false);clearTimeout(timer);$('dH').textContent=h;$('dB').innerHTML='';$('dlgx').showModal()};
 $('dX').onclick=()=>$('dlgx').close();$('dlgx').onclick=e=>{if(e.target===$('dlgx'))$('dlgx').close()};
 $('dlgx').onclose=()=>{if(auto&&S&&!$('play').hidden)sched(900)};
 $('bLog').onclick=()=>{open('回顧');for(const[w,x]of S.log){const p=document.createElement('p');if(w){const b=document.createElement('b');b.textContent=PEOPLE[w].n;b.style.color=PEOPLE[w].c;p.append(b)}p.append(x);$('dB').append(p)}$('dlgx').scrollTop=1e6};
 const label=s=>{if(!s)return '空的';const w=s.who?'　'+PEOPLE[s.who].n:'',t=s.then||'';
   return (s.phase==='end'?'結局':/^(love|judge|end1)/.test(t)&&s.phase==='play'?(t==='love5'?'平安夜':t==='end1'?'幾年後':'交往之後'):s.phase==='eve'||t==='pick'||t.startsWith('end')?'平安夜':s.phase==='gift'?'十二月二十三日':t==='gift'?'十二月二十二日':s.log.length&&!s.day&&s.phase==='play'?'序章':DAYS[Math.min(s.phase==='map'?s.day:Math.max(0,s.day-1),4)])+w};
+/* 存檔：一百格，一頁二十格。舊版的三格也讀得到 */
+const SLOTS=100,PER=20;let page=Math.min(4,get('-page')||0);
+const rec=()=>({s:{...S,log:S.log.slice(-40)},t:Date.now()}),unrec=r=>r&&(r.s?r:{s:r,t:0});
+const when=t=>{if(!t)return '';const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const peek=s=>{if(s.phase==='map')return '選擇今天要見誰';if(s.phase==='gift')return '選擇禮物';if(s.phase==='eve')return '選擇平安夜走向誰';if(s.phase==='end')return s.endk===3?'七個人的教室':ENDS[s.who]?.[s.endk]||'';
+  const o=s.q?.[0];return o?.t==='ch'?'選項：'+o.o.map(c=>c.x).join('／'):o?.x||''};
 function slots(canSave){
-  open(canSave?'存檔與讀取':'讀取');
-  for(let i=1;i<4;i++){const s=get('-slot'+i),d=document.createElement('div');d.className='slot';d.innerHTML=`<span></span>`;d.firstChild.textContent=`${i}　${label(s)}`;
-    const mk=(t,f,off)=>{const b=document.createElement('button');b.textContent=t;b.disabled=off;b.onclick=f;d.append(b)};
-    if(canSave)mk('存在這裡',()=>{put('-slot'+i,S);$('dlgx').close();toast('存好了。')});
-    mk('讀取',()=>{$('dlgx').close();resume(s)},!s);$('dB').append(d)}
+  open(canSave?'存檔與讀取':'讀取','wide');const B=$('dB');
+  const btn=(p,t,f,off,c='')=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.disabled=!!off;b.className=c;b.onclick=()=>f(b);p.append(b);return b};
+  // 會蓋掉或刪掉東西的按鈕，要按兩下
+  const twice=(b,t,f)=>{if(b.dataset.sure){return f()}b.dataset.sure=1;const o=b.textContent;b.textContent=t;b.classList.add('sure');setTimeout(()=>{delete b.dataset.sure;b.textContent=o;b.classList.remove('sure')},3000)};
+  const load=r=>{SND.sfx('save');$('dlgx').close();resume(r.s)};
+  const draw=()=>{
+    B.innerHTML='';
+    const c=unrec(get('-choice'));if(c){const d=document.createElement('div');d.className='lastch';const p=document.createElement('span');p.textContent='上一個選項　'+peek(c.s).replace('選項：','');d.append(p);btn(d,'回去重選',()=>load(c));B.append(d)}
+    const nav=document.createElement('div');nav.className='pages';nav.setAttribute('role','group');nav.setAttribute('aria-label','存檔頁');
+    for(let k=0;k<SLOTS/PER;k++){const b=btn(nav,`${k*PER+1}–${(k+1)*PER}`,()=>{page=k;put('-page',k);SND.sfx('page');draw();B.querySelectorAll('.pages button')[k].focus()});b.setAttribute('aria-pressed',k===page)}
+    B.append(nav);const g=document.createElement('div');g.className='slots';
+    for(let i=page*PER+1;i<=(page+1)*PER;i++){
+      const r=unrec(get('-slot'+i)),d=document.createElement('div');d.className='slot'+(r?'':' empty');
+      if(r?.s.who&&PEOPLE[r.s.who])d.style.setProperty('--c',PEOPLE[r.s.who].c);
+      d.innerHTML='<b></b><span class="inf"><strong></strong><em></em><small></small></span><span class="act"></span>';
+      d.querySelector('b').textContent=i;d.querySelector('strong').textContent=label(r?.s);if(r){d.querySelector('em').textContent=peek(r.s);d.querySelector('small').textContent=when(r.t)}
+      const a=d.lastChild,write=()=>{if(!put('-slot'+i,rec())){toast('存不進去。瀏覽器的空間滿了，或是不讓這個網頁存檔。');return}SND.sfx('save');toast(`存在第 ${i} 格了。`);draw()};
+      if(canSave)btn(a,r?'覆蓋':'存檔',b=>r?twice(b,'確定覆蓋？',write):write());
+      if(r){btn(a,'讀取',()=>load(r));btn(a,'刪除',b=>twice(b,'確定刪除？',()=>{del('-slot'+i);SND.sfx('none');draw()}),false,'del')}
+      g.append(d)}
+    B.append(g)};
+  draw();
 }
 $('bSave').onclick=()=>slots(true);$('loadT').onclick=()=>slots(false);
 const gallery=()=>{open('結局');const it=[...GIRLS.flatMap(g=>[0,1,2].map(k=>[g+k,ENDS[g][k],PEOPLE[g].n+'　'+KIND[k],PEOPLE[g].c])),['all3','七個人的教室','大家的結局','#c3203a']];
   $('dB').innerHTML=`<div class="gal">${it.map(([k,n,s,c])=>`<div class="${found[k]?'':'no'}" style="--c:${c}"><b>${found[k]?n:'還沒看過'}</b><small>${s}</small></div>`).join('')}</div>`};
 $('galT').onclick=$('eGal').onclick=gallery;
 $('opB').onclick=()=>playOpening(home);
-const begin=()=>{if(!get('-op')){put('-op',1);return playOpening(begin)}S=fresh();castKey='';play('prologue','day')};
-function resume(s){if(!s)return;S=s;castKey='';setAuto(false);if(s.phase==='play')run(false);else if(s.phase==='end')ending(s.endk);else choose(s.phase)}
+const begin=()=>{if(!get('-op')){put('-op',1);return playOpening(begin)}SND.bgm();S=fresh();castKey='';play('prologue','day')};
+function resume(s){if(!s)return;SND.bgm();S=s;castKey='';setAuto(false);if(s.phase==='play')run(false);else if(s.phase==='end')ending(s.endk);else choose(s.phase)}
 $('start').onclick=$('eAgain').onclick=begin;$('cont').onclick=()=>resume(get('-auto'));
 $('eEve').onclick=()=>{const e=S.eve;S=JSON.parse(e);S.eve=e;S.who='';choose('eve')};
 function home(){stopType();clearTimeout(timer);setSkip(false);setAuto(false);show('title');setBg('key');$('cont').hidden=!get('-auto')}
 $('bHome').onclick=home;
-$('look').onclick=e=>{e.stopPropagation();look()};$('next').onclick=e=>{e.stopPropagation();adv()};
-$('play').onclick=e=>{if(skip)return setSkip(false);if(S.q[0]?.t==='look'&&!typing&&!e.target.closest('#box'))return;adv()};
-addEventListener('keydown',e=>{if(!$('op').hidden||$('play').hidden||$('dlgx').open)return;if((e.key===' '||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();adv()}
+const step=()=>{if(S?.q[0]&&S.q[0].t!=='ch')SND.sfx('next');adv()}; // 自己按的才有聲音，自動和快轉沒有
+$('look').onclick=e=>{e.stopPropagation();look()};$('next').onclick=e=>{e.stopPropagation();step()};
+$('play').onclick=e=>{if(skip)return setSkip(false);if(S.q[0]?.t==='look'&&!typing&&!e.target.closest('#box'))return;step()};
+$('optT').onclick=e=>e.stopPropagation();$('optS').onclick=()=>slots(true);
+addEventListener('keydown',e=>{if(!$('op').hidden||$('play').hidden||$('dlgx').open)return;if((e.key===' '||e.key==='Enter')&&e.target.tagName!=='BUTTON'){e.preventDefault();step()}
   if(S.q[0]?.t==='ch'&&S.q[0].o[+e.key-1])pick(+e.key-1);if(e.key==='ArrowLeft'||e.key==='b')look()});
-/* 音樂：很輕的音樂盒 */
-let ac,mt;
-$('bMus').onclick=()=>{
-  if(mt){clearInterval(mt);mt=0;$('bMus').setAttribute('aria-pressed',false);return}
-  try{ac=ac||new AudioContext();ac.resume()}catch{return}
-  $('bMus').setAttribute('aria-pressed',true);
-  const ch=[[0,7,16,19],[-3,4,12,16],[-7,5,9,17],[-5,2,11,14]],mel=[24,,28,31,,28,26,,24,,23,19,,,21,,24,,,28,26,,23,,];let n=0;
-  const note=(s,v,l)=>{const t=ac.currentTime+.05,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=261.6*2**(s/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0004,t+l);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+l)};
-  mt=setInterval(()=>{const c=ch[(n>>3)%4];note(c[[0,1,2,3,2,1,2,1][n%8]]-(n%8?0:12),.035,1.6);const m=mel[n%mel.length];if(m!=null&&(n>>5)%2)note(m-(0),.03,2.2);n++},360);
-};
+/* 音量 */
+const slider=(k,name,hint)=>{
+  const d=document.createElement('div');d.className='vol';d.innerHTML=`<label for="v-${k}">${name}<small>${hint}</small></label><button type="button" aria-label="${name}小聲一點">−</button><input id="v-${k}" type="range" min="0" max="100" step="1"><button type="button" aria-label="${name}大聲一點">＋</button><output for="v-${k}"></output>`;
+  const r=d.querySelector('input'),o=d.querySelector('output'),[m,p]=d.querySelectorAll('button');
+  const put1=x=>{x=Math.max(0,Math.min(100,x));r.value=x;o.textContent=x;SND.set(k,x)};
+  r.value=SND.v[k];o.textContent=r.value;r.oninput=()=>put1(+r.value);
+  const test=()=>{if(k==='sfx')SND.sfx('pick')};r.onchange=test;m.onclick=()=>{put1(+r.value-1);test()};p.onclick=()=>{put1(+r.value+1);test()};
+  return d};
+const volume=()=>{open('音量');
+  const t=document.createElement('label');t.className='tog';t.innerHTML='<input type="checkbox" id="v-on">播放音樂';const c=t.firstChild;c.checked=SND.v.on;c.onchange=()=>SND.set('on',c.checked);
+  $('dB').append(slider('music','音樂','背景音樂、開場動畫'),slider('sfx','音效','翻頁、選項、回頭看、鐘聲'),t);SND.bgm()};
+$('bVol').onclick=$('volT').onclick=volume;
 /* 雪 */
 const cv=$('snow'),cx=cv.getContext('2d'),fl=[...Array(70)].map(()=>[Math.random(),Math.random(),1+Math.random()*2.4]);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;

@@ -23,6 +23,12 @@
 - `python3 tools/novel.py 校對稿.docx`：校對稿，列出所有選項與回頭看。
 - `python3 tools/polish.py export 資料夾`：輸出帶編號的潤稿包；潤好後用 `python3 tools/polish.py import 檔案…` 放回 `story.js`。
 
+## 聲音與存檔
+
+- `audio.js`：音樂和音效都用程式合成，各走一條音量，設定記在瀏覽器裡。
+- 存檔一百格，一頁二十格，也記在瀏覽器裡。清除瀏覽資料會一起清掉。
+- `python3 tools/ui_test.py`：檢查音量、存檔和選項存檔。
+
 ## 立繪檔名
 
 `角色_表情.png`，例如 `凜_平靜.png`。直式 1024×1536，透明背景。
