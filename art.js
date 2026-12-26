@@ -7,8 +7,10 @@ const EMOTE={
   surprised:'<path d="M36,8 H54 L50,54 H40Z" fill="#c3203a"/><circle cx="45" cy="72" r="8" fill="#c3203a"/>'
 };
 const sprite=(id,m)=>{const ok=SPRITES[id].includes(m);return{ok,src:`sprites/${id}-${ok?m:'calm'}.webp`}};
-const person=(id,mood='calm',mark=true)=>{const s=sprite(id,mood);return `<span class="person ${mark?'m-'+mood:''}"><img src="${s.src}" alt="" width="840" height="1536" draggable="false" decoding="sync">${s.ok||!mark||!EMOTE[mood]?'':`<svg class="emote" viewBox="0 0 90 90" aria-hidden="true">${EMOTE[mood]}</svg>`}</span>`};
-const face=(id,m)=>`<span class="face" style="background-image:url(${sprite(id,m).src})"></span>`;
+// 每張立繪都各自撐滿畫布，臉的大小不同。[縮放, 往下移的千分比]：讓臉一樣大，身高只差一點點
+const SIZE={rin:[1.136,0],mio:[1.11,0],akane:[1.17,-18],tsumugi:[1.1,34],reina:[1,38],ruri:[1.01,34],yako:[1,22]};
+const person=(id,mood='calm',mark=true)=>{const s=sprite(id,mood);return `<span class="person ${mark?'m-'+mood:''}" style="--k:${SIZE[id][0]};--y:${SIZE[id][1]/10}%"><img src="${s.src}" alt="" width="840" height="1536" draggable="false" decoding="sync">${s.ok||!mark||!EMOTE[mood]?'':`<svg class="emote" viewBox="0 0 90 90" aria-hidden="true">${EMOTE[mood]}</svg>`}</span>`};
+const face=(id,m)=>`<span class="face" style="--k:${SIZE[id][0]};background-image:url(${sprite(id,m).src})"></span>`;
 
 /* ---------- 場景 ---------- */
 const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
