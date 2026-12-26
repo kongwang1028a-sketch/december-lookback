@@ -1,6 +1,6 @@
 # 音量、一百格存檔、選項存檔
 from playwright.sync_api import sync_playwright
-import pathlib,os
+import pathlib,os,json
 R=pathlib.Path(__file__).resolve().parent.parent;os.makedirs(R/'shots',exist_ok=True);U=R.as_uri()+'/index.html'
 def ok(n,c): print('OK ' if c else 'BAD',n)
 with sync_playwright() as p:
@@ -33,5 +33,28 @@ with sync_playwright() as p:
         g.evaluate("""()=>{const r=localStorage.getItem('december-lookback-slot2');for(let i=1;i<=100;i++)localStorage.setItem('december-lookback-slot'+i,r.padEnd(26000));localStorage.setItem('december-lookback-slot3',JSON.stringify(JSON.parse(r).s))}""")
         g.reload(wait_until='domcontentloaded');g.wait_for_timeout(300);ok('重開後記得音量',g.evaluate("SND.v.music")==33)
         g.click('#loadT');ok('一百格存滿也放得下，舊存檔讀得到',g.locator('.slot:not(.empty)').count()==20);ok('沒有橫向捲動',g.evaluate("document.documentElement.scrollWidth<=innerWidth && document.getElementById('dlgx').scrollWidth<=document.getElementById('dlgx').clientWidth"))
-        g.locator('.slot').nth(2).get_by_text('讀取').click();g.wait_for_timeout(200);ok('舊格式讀取',g.inner_text('#opts')==first);g.close()
+        g.get_by_text('匯出存檔').click();g.screenshot(path=str(R/f'shots/{tag}-export.png'))
+        with g.expect_download() as d: g.get_by_text('下載檔案').click()
+        f=str(R/f'shots/{tag}-save.json');d.value.save_as(f);pk=json.load(open(f,encoding='utf-8'));ok('匯出一百格 '+d.value.suggested_filename,len(pk['slots'])==100)
+        g.evaluate("localStorage.clear();localStorage.setItem('december-lookback-op','1')");g.reload(wait_until='domcontentloaded');g.wait_for_timeout(300)
+        g.click('#loadT');g.get_by_text('匯入存檔').click();g.locator('#dB input[type=file]').set_input_files(f);g.wait_for_timeout(300);g.get_by_role('button',name='匯入',exact=True).click();g.wait_for_timeout(300)
+        ok('換瀏覽器後匯入一百格',g.evaluate("Object.keys(localStorage).filter(k=>/-slot/.test(k)).length")==100);ok('匯入後「繼續」出現',g.evaluate("!document.getElementById('cont').hidden"))
+        g.locator('.slot').nth(2).get_by_text('讀取').click();g.wait_for_timeout(200);ok('匯入的存檔讀得到同一個選項',g.inner_text('#opts')==first)
+        # 重複、壞檔、惡意內容
+        ev=json.loads(json.dumps(pk));sl=ev['slots'];ev['slots']={'1':sl['1'],'2':sl['2'],'3':sl['3']};ev['slots']['2']['s']['bg']='x" onerror="window.PWN=1';ev['slots']['3']['s']['cast']=['<img src=x onerror=window.PWN=1>']
+        def paste(x):
+            g.click('#bSave');g.get_by_text('匯入存檔').click();g.locator('#dB textarea').fill(x);g.get_by_text('匯入貼上的文字').click();g.wait_for_timeout(150)
+        g.evaluate("for(let i=2;i<=100;i++)localStorage.removeItem('december-lookback-slot'+i)")
+        paste('{"a":1');ok('壞文字會說讀不懂','讀不懂' in g.inner_text('#dB'));g.click('#dX')
+        paste(json.dumps(ev));x=g.inner_text('#dB');ok('壞掉的格子會跳過','有 2 格壞掉' in x and '1 格的位置已經有存檔' in x);g.screenshot(path=str(R/f'shots/{tag}-import.png'))
+        g.get_by_text('都保留').click();g.wait_for_timeout(200);ok('重複的放到空格',g.evaluate("Object.keys(localStorage).filter(k=>/-slot/.test(k)).length")==2 and not g.evaluate("window.PWN"));g.click('#dX')
+        g.click('#bHome');g.click('#loadT');g.locator('.slot').nth(0).get_by_text('讀取').click();g.wait_for_timeout(200);ok('舊格式讀取',g.inner_text('#opts')==first)
+        # 每一種畫面的存檔都要通得過檢查
+        for ph in ('map','gift','eve','end'):
+            g.evaluate("""ph=>{const k='december-lookback-slot',r=JSON.parse(localStorage.getItem(k+1)),s=r.s;Object.assign(s,{phase:ph,q:[],day:ph==='map'?2:5,gift:ph==='map'||ph==='gift'?'':'tape',who:'ruri',then:'end0',endk:0,cast:[]});s.ev.ruri=3;if(ph==='end')s.eve=JSON.stringify({...s,phase:'gift',eve:null,then:'pick'});localStorage.setItem(k+5,JSON.stringify(r))}""",ph)
+            pk2=g.evaluate("JSON.stringify({game:'december-lookback',slots:{7:JSON.parse(localStorage.getItem('december-lookback-slot5'))}})")
+            g.evaluate("localStorage.removeItem('december-lookback-slot7')");g.click('#bHome') if g.is_visible('#bHome') else None
+            g.click('#loadT');g.get_by_text('匯入存檔').click();g.locator('#dB textarea').fill(pk2);g.get_by_text('匯入貼上的文字').click();g.wait_for_timeout(100);g.get_by_role('button',name='匯入',exact=True).click();g.wait_for_timeout(100)
+            g.locator('.slot').nth(6).get_by_text('讀取').click();g.wait_for_timeout(200);ok('匯入並讀取 '+ph,g.is_visible('#end' if ph=='end' else '#map'))
+        g.close()
         c=b.new_context();c.close()

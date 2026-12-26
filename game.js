@@ -178,7 +178,8 @@ function slots(canSave){
     const c=unrec(get('-choice'));if(c){const d=document.createElement('div');d.className='lastch';const p=document.createElement('span');p.textContent='上一個選項　'+peek(c.s).replace('選項：','');d.append(p);btn(d,'回去重選',()=>load(c));B.append(d)}
     const nav=document.createElement('div');nav.className='pages';nav.setAttribute('role','group');nav.setAttribute('aria-label','存檔頁');
     for(let k=0;k<SLOTS/PER;k++){const b=btn(nav,`${k*PER+1}–${(k+1)*PER}`,()=>{page=k;put('-page',k);SND.sfx('page');draw();B.querySelectorAll('.pages button')[k].focus()});b.setAttribute('aria-pressed',k===page)}
-    B.append(nav);const g=document.createElement('div');g.className='slots';
+    B.append(nav);const io=document.createElement('div');io.className='io';btn(io,'匯出存檔',()=>exportUI(canSave));btn(io,'匯入存檔',()=>importUI(canSave));B.append(io);
+    const g=document.createElement('div');g.className='slots';
     for(let i=page*PER+1;i<=(page+1)*PER;i++){
       const r=unrec(get('-slot'+i)),d=document.createElement('div');d.className='slot'+(r?'':' empty');
       if(r?.s.who&&PEOPLE[r.s.who])d.style.setProperty('--c',PEOPLE[r.s.who].c);
@@ -190,6 +191,82 @@ function slots(canSave){
       g.append(d)}
     B.append(g)};
   draw();
+}
+/* 匯出與匯入 */
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const ibtn=(p,t,f,c='sub')=>{const b=el('button',t,c);b.type='button';b.onclick=()=>f(b);p.append(b);return b};
+const usedSlots=()=>{const o={};for(let i=1;i<=SLOTS;i++){const x=unrec(get('-slot'+i));if(x)o[i]=x}return o};
+const swap=(h)=>{SND.sfx('page');$('dH').textContent=h;$('dB').innerHTML='';$('dlgx').className='io-d';$('dlgx').scrollTop=0;return $('dB')};
+const back=(p,cs)=>ibtn(p,'回到存檔',()=>{$('dlgx').close();slots(cs)});
+function exportUI(cs){
+  const B=swap('匯出存檔'),sl=usedSlots(),n=Object.keys(sl).length,e=Object.keys(found).length;
+  B.append(el('p',n||e?`會帶走 ${n} 格存檔和 ${e} 個結局。檔案請自己收好，在別的電腦或瀏覽器按「匯入存檔」就能接著玩。`:'還沒有存檔，也還沒有看過結局，沒有東西可以匯出。'));
+  const row=el('div','','row io-r');B.append(row);
+  if(n||e){
+    const txt=JSON.stringify({game:'december-lookback',version:1,saved:Date.now(),slots:sl,ends:found,auto:get('-auto')});
+    ibtn(row,'下載檔案',()=>{const d=new Date,z=x=>String(x).padStart(2,'0'),a=el('a'),u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.href=u;a.download=`十二月回頭看-存檔-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3);SND.sfx('save');msg.textContent='已經開始下載。如果沒有出現檔案，請改用「複製成文字」。'},'main');
+    ibtn(row,'複製成文字',async()=>{let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{}
+      if(!ok){let t=B.querySelector('textarea');if(!t){t=el('textarea');t.readOnly=true;t.setAttribute('aria-label','存檔文字');t.value=txt;B.append(t)}t.focus();t.select();try{ok=document.execCommand('copy')}catch{}}
+      SND.sfx(ok?'save':'none');msg.textContent=ok?'複製好了。貼到記事本或傳給自己，匯入時再貼回來。':'不能自動複製。文字在下面，請全選後自己複製。'});
+  }
+  back(row,cs);const msg=el('p','','io-m');msg.setAttribute('role','status');B.append(msg);
+}
+// 檔案可能被改過或壞掉，所以只收認得的內容，其他一律不要
+const MOODS=['calm','smile','happy','shy','sad','angry','surprised'];
+function checkSave(s,deep=true){
+  const bad=()=>{throw 0},str=(x,n=600)=>typeof x==='string'&&x.length<=n?x:bad(),of=(x,l)=>l.includes(x)?x:bad(),int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b?x:bad(),arr=(x,n)=>Array.isArray(x)&&x.length<=n?x:bad();
+  if(!s||typeof s!=='object')bad();
+  const ALL=Object.keys(PEOPLE),who=x=>of(x,ALL),bgOk=k=>BGIMG.includes(k)||Object.hasOwn(BG,k)?k:bad(),to=x=>of(x,['','all',...GIRLS]);
+  const nums=o=>Object.fromEntries(GIRLS.map(k=>[k,int(o?.[k],0,999)]));
+  const item=(o,sub)=>{switch(o?.t){
+    case'bg':return{t:'bg',v:[bgOk(o.v?.[0])]};
+    case'cast':case'pair':case'phone':return{t:o.t,v:arr(o.v,7).map(who).slice(0)};
+    case'clear':return{t:'clear',v:[]};
+    case'day':return{t:'day',x:str(o.x)};
+    case'say':return{t:'say',w:of(o.w,['',...ALL]),m:of(o.m||'calm',MOODS),x:str(o.x)};
+    case'look':return sub?bad():{t:'look',x:str(o.x),r:arr(o.r,60).map(y=>item(y,true))};
+    case'ch':return sub||!arr(o.o,6).length?bad():{t:'ch',o:o.o.map(c=>({x:str(c.x),a:int(c.a,0,9),to:to(c.to||''),r:arr(c.r,60).map(y=>item(y,true))}))};
+    default:bad()}};
+  const out={phase:of(s.phase,['play','map','gift','eve','end']),q:arr(s.q,400).map(o=>item(o,false)),then:/^(day|gift|pick|judge|group|cage|night|love[567]|end[0-3])$/.test(s.then)?s.then:bad(),bg:bgOk(s.bg),cast:arr(s.cast,7).map(who),mood:{},mode:of(s.mode,['','pair','phone']),day:int(s.day,0,DAYS.length),aff:nums(s.aff),ev:nums(s.ev),looks:nums(s.looks),gift:s.gift===''||Object.hasOwn(GIFTS,s.gift)?s.gift:bad(),who:of(s.who,['',...GIRLS]),log:arr(s.log,90).map(l=>[of(l?.[0],['',...ALL]),str(l[1])]),eve:null};
+  for(const k of ALL)if(s.mood&&Object.hasOwn(s.mood,k))out.mood[k]=of(s.mood[k],MOODS);
+  if(out.phase==='end')out.endk=int(s.endk,0,3);
+  if(!out.who&&(out.phase==='end'&&out.endk!==3||/^(love|judge|end[012])/.test(out.then)&&out.phase==='play'))bad();
+  if(out.phase==='map'&&out.day>=DAYS.length||out.phase==='eve'&&!out.gift)bad();
+  if(s.eve&&deep)out.eve=JSON.stringify(checkSave({...JSON.parse(str(s.eve,2e4)),phase:'eve'},false));
+  return out;
+}
+function readPack(txt){
+  const d=JSON.parse(txt.replace(/^\uFEFF/,'').trim());if(d?.game!=='december-lookback'||typeof d.slots!=='object')throw 0;
+  const p={slots:{},ends:{},auto:null,bad:0},one=x=>{const u=unrec(x);return{s:checkSave(u.s),t:Number.isFinite(u.t)?u.t:0}};
+  for(const k in d.slots){const i=+k;if(!(Number.isInteger(i)&&i>=1&&i<=SLOTS))continue;try{p.slots[i]=one(d.slots[k])}catch{p.bad++}}
+  for(const k of[...GIRLS.flatMap(x=>[x+0,x+1,x+2]),'all3'])if(d.ends?.[k])p.ends[k]=1;
+  try{if(d.auto)p.auto=checkSave(d.auto)}catch{}
+  return p;
+}
+function importUI(cs){
+  const B=swap('匯入存檔');B.append(el('p','選之前匯出的檔案，或是把複製的文字貼在下面。'));
+  const f=el('input');f.type='file';f.accept='.json,application/json,text/plain';f.setAttribute('aria-label','存檔檔案');const ta=el('textarea');ta.placeholder='也可以把存檔文字貼在這裡';ta.setAttribute('aria-label','存檔文字');
+  const row=el('div','','row io-r'),msg=el('p','','io-m');msg.setAttribute('role','alert');B.append(f,ta,row,msg);
+  const go=t=>{let p;try{p=readPack(t)}catch{SND.sfx('none');msg.textContent='讀不懂這份內容。請確認是這個遊戲匯出的檔案，而且文字有完整複製。';return}confirmUI(p,cs)};
+  f.onchange=async()=>{const x=f.files[0];f.value='';if(!x)return;if(x.size>2e7){msg.textContent='這個檔案太大了，不是遊戲的存檔。';return}go(await x.text())};
+  ibtn(row,'匯入貼上的文字',()=>ta.value.trim()?go(ta.value):(msg.textContent='下面的格子還是空的。'),'main');back(row,cs);
+}
+function confirmUI(p,cs){
+  const B=swap('匯入存檔'),ids=Object.keys(p.slots).map(Number),mine=usedSlots(),hit=ids.filter(i=>mine[i]),free=SLOTS-Object.keys(mine).length,e=Object.keys(p.ends).filter(k=>!found[k]).length;
+  B.append(el('p',`這份檔案裡有 ${ids.length} 格存檔。${e?`另外會多 ${e} 個妳還沒收集的結局。`:''}`));
+  if(p.bad)B.append(el('p',`有 ${p.bad} 格壞掉了，讀不進來，其他的不受影響。`));
+  if(hit.length)B.append(el('p',`其中 ${hit.length} 格的位置已經有存檔：第 ${hit.slice(0,12).join('、')}${hit.length>12?'…':''} 格。`));
+  const row=el('div','','row io-r');B.append(row);
+  const done=list=>{let n=0,fail=0;for(const[to,x]of list)put('-slot'+to,x)?n++:fail++;Object.assign(found,p.ends);put('-ends',found);if(p.auto&&!get('-auto'))put('-auto',p.auto);
+    if(!$('title').hidden)$('cont').hidden=!get('-auto');SND.sfx(fail?'none':'save');$('dlgx').close();if(list[0]){page=Math.floor((list[0][0]-1)/PER);put('-page',page)}slots(cs);toast(fail?`匯入了 ${n} 格，還有 ${fail} 格因為瀏覽器空間不夠，沒有存進去。`:`匯入了 ${n} 格存檔。`)};
+  if(!hit.length)ibtn(row,'匯入',()=>done(ids.map(i=>[i,p.slots[i]])),'main');
+  else{
+    const empty=[];for(let i=1;i<=SLOTS;i++)if(!mine[i]&&!p.slots[i])empty.push(i);
+    const keep=ids.map(i=>[mine[i]?empty.shift():i,p.slots[i]]).filter(x=>x[0]);
+    if(keep.length===ids.length)ibtn(row,'都保留，重複的放到空格',()=>done(keep),'main');else B.insertBefore(el('p',`空格只剩 ${free} 格，不夠全部保留。`),row);
+    ibtn(row,`蓋掉那 ${hit.length} 格`,()=>done(ids.map(i=>[i,p.slots[i]])));
+  }
+  ibtn(row,'取消',()=>{$('dlgx').close();slots(cs)});
 }
 $('bSave').onclick=()=>slots(true);$('loadT').onclick=()=>slots(false);
 const gallery=()=>{open('結局');const it=[...GIRLS.flatMap(g=>[0,1,2].map(k=>[g+k,ENDS[g][k],PEOPLE[g].n+'　'+KIND[k],PEOPLE[g].c])),['all3','七個人的教室','大家的結局','#c3203a']];
