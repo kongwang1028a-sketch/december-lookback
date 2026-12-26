@@ -9,8 +9,8 @@ R=pathlib.Path(__file__).resolve().parent
 D=json.loads(subprocess.check_output(['node',R/'dump.js'])); P=D['people']; S=D['scenes']
 N={'rin':'我','mio':'澪','akane':'茜','tsumugi':'紬','reina':'玲奈','ruri':'琉璃','yako':'夜子'}
 # 選項在小說裡的寫法；沒列出的，直接當成凜說的話
-ACT={'cage#0':'我大喊：「大家！幫我！」','akane3#0':'','akane4#0':'我坐到客人的椅子上，說：「我痛。三分。」','tsumugi4#0':'我走到她身邊，踩上灰色的那一排。','ruri4#1':'我握住她那隻拿著錄音機的手。','yako1#0':'我沒有說話，只把椅子往旁邊挪了一點。','yako4#0':'我把毛毯蓋到她腿上，再繼續剪番茄。'}
-FIX={'night#0':2} # 好感相同時，小說用哪一個選項
+ACT={'cage#0':'我大喊：「大家！幫我！」','akane3#0':'','akane4#0':'我坐到客人的椅子上，說：「我痛。三分。」','tsumugi4#0':'我走到她身邊，踩上灰色的那一排。','ruri4#1':'我握住她那隻拿著錄音機的手。','yako1#0':'我沒有說話，只把椅子往旁邊挪了一點。','tsumugiB#0':'我替她夾上書籤，關了燈。','reinaB#0':'我撿起一塊石頭，開始挖。','yakoB#0':'我把麵推過去。','yako4#0':'我把毛毯蓋到她腿上，再繼續剪番茄。'}
+FIX={'night#0':2,'ruriB#0':1} # 好感相同時，小說用哪一個選項
 ASK=['我先去找了{}。','然後，我去找{}。','最後是{}。']
 TITLE={'mio':['布丁變大了','先不要想我','三匙糖','很吵的鬧鐘','有關係','御堂同學','請按鈴','六階樓梯','南方的十二月'],
 'akane':['很鹹的飯糰','兩坪半','九分','今天的我','沒有風','錯過的煙火','三天','線香花火','零到十'],
@@ -18,6 +18,7 @@ TITLE={'mio':['布丁變大了','先不要想我','三匙糖','很吵的鬧鐘',
 'reina':['十入的蛋','一小時五十二分','七張照片','三張鈔票','陳述書','第一排','去吵架','先道歉，再抬頭','期限欄'],
 'ruri':['不剪','第十四分零八秒','十四顆星星','會想再聽一次的','十一秒','四小時五十九分','沒有「以上」','兩個都放','還沒有完'],
 'yako':['番茄之家','淡紫色的手帕','二十二階','不用急喔','猜謎時間','跟那天一樣','鬼說','第九階','凜']}
+DAILY={'mio':['吃一整天的派對','七年份'],'akane':['這裡就是山頂','二十一次'],'tsumugi':['一個人，一本','第兩百一十一頁'],'reina':['二十六號的蛋糕','妳在幹嘛'],'ruri':['零點五秒','七小時零三分'],'yako':['沒有禮貌的聖誕老人','多煮的兩碗']}
 MSG=['手機亮了一下，是{}傳來的訊息：「{}」','{}的訊息在傍晚送到：「{}」','下班前，我收到{}的訊息：「{}」']
 T={'smile':['{}笑了笑','{}微微一笑','{}彎起眼睛','{}說，嘴角帶著笑','{}輕輕地笑了'],'happy':['{}笑了出來','{}笑著說','{}笑得很開心','{}笑彎了眼睛'],
 'shy':['{}別開視線','{}的臉有點紅','{}小聲說','{}低下頭','{}的耳朵紅了'],'sad':['{}垂下眼睛','{}的聲音低了下去','{}輕聲說','{}看著地面'],
@@ -82,7 +83,7 @@ def prose(key,ops=None):
             changed=mood.get(w)!=m and m not in('calm','smile') and w!='rin' and far>=5
             told=prev and cast==2 and w!='rin' and (prev.startswith(('她',N[w])) or N[w] in prev[-14:]) # 前一句敘述已經點明是誰
             xs=[a['x'] for a in run]; dots=len(xs)>1 and set(xs[0])<={'…'} and w!='rin'
-            need=dots or cast>2 or w==last or changed or (prev is not None and not told) or (last is None and prev is None)
+            need=dots or cast>2 or w==last or (w!='rin' and last not in(None,'rin') and not told) or changed or (prev is not None and not told) or (last is None and prev is None)
             say=lambda x:'「'+x.replace('「','『').replace('」','』')+'」'
             if need:
                 head,rest=xs[0],''.join(xs[1:]); q=say(head)+tag(w,m,head,tel,cast>2)+('，'+say(rest) if rest else '。'); since[w]=0
@@ -111,7 +112,8 @@ def build(out):
         good=[dict(o) for o in S[g+'Good']]; w,_,x=D['thanks'][g].partition(':'); j=next(i for i,o in enumerate(good) if o['t']=='say')+1
         good[j:j]=[{'t':'say','w':'','x':f"我把包好的{D['gifts'][P[g]['gift']][0]}遞給她。"},{'t':'say','w':g,'m':w.split()[1],'x':x.strip()},{'t':'say','w':'','x':GIFT[g]}]
         H('五　'+tt[4],2); prose(g+'Good',good)
-        for i in(5,6,7): H(f"{'六七八'[i-5]}　{tt[i]}",2); prose(f'{g}{i}')
-        H('九　'+tt[8],2); prose(g+'True')
+        for i in(0,1): H(f"{'六七'[i]}　{DAILY[g][i]}",2); prose(g+'AB'[i])
+        for i in(5,6,7): H(f"{'八九十'[i-5]}　{tt[i]}",2); prose(f'{g}{i}')
+        H('十一　'+tt[8],2); prose(g+'True')
     H('另一個平安夜'); H('七個人的教室',2); prose('together'); d.save(out)
 if __name__=='__main__': build(sys.argv[1])
