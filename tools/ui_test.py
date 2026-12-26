@@ -51,10 +51,15 @@ with sync_playwright() as p:
         g.click('#bHome');g.click('#loadT');g.locator('.slot').nth(0).get_by_text('讀取').click();g.wait_for_timeout(200);ok('舊格式讀取',g.inner_text('#opts')==first)
         # 每一種畫面的存檔都要通得過檢查
         for ph in ('map','gift','eve','end'):
-            g.evaluate("""ph=>{const k='december-lookback-slot',r=JSON.parse(localStorage.getItem(k+1)),s=r.s;Object.assign(s,{phase:ph,q:[],day:ph==='map'?2:5,gift:ph==='map'||ph==='gift'?'':'tape',who:'ruri',then:'end0',endk:0,cast:[]});s.ev.ruri=3;if(ph==='end')s.eve=JSON.stringify({...s,phase:'gift',eve:null,then:'pick'});localStorage.setItem(k+5,JSON.stringify(r))}""",ph)
+            g.evaluate("""ph=>{const k='december-lookback-slot',r=JSON.parse(localStorage.getItem(k+1)),s=r.s;Object.assign(s,{phase:ph,q:[],day:ph==='map'?2:5,gift:ph==='map'||ph==='gift'?'':'tape',who:'ruri',route:'ruri',pickKey:'pick1',then:'end0',endk:0,cast:[]});s.ev.ruri=3;if(ph==='end')s.eve=JSON.stringify({...s,phase:'gift',eve:null,then:'pick'});localStorage.setItem(k+5,JSON.stringify(r))}""",ph)
             pk2=g.evaluate("JSON.stringify({game:'december-lookback',slots:{7:JSON.parse(localStorage.getItem('december-lookback-slot5'))}})")
             g.evaluate("localStorage.removeItem('december-lookback-slot7')");g.click('#bHome') if g.is_visible('#bHome') else None
             g.click('#loadT');g.get_by_text('匯入存檔').click();g.locator('#dB textarea').fill(pk2);g.get_by_text('匯入貼上的文字').click();g.wait_for_timeout(100);g.get_by_role('button',name='匯入',exact=True).click();g.wait_for_timeout(100)
             g.locator('.slot').nth(6).get_by_text('讀取').click();g.wait_for_timeout(200);ok('匯入並讀取 '+ph,g.is_visible('#end' if ph=='end' else '#map'))
+        # 改版以前的存檔
+        for nm,ch,want in (('選人畫面',{'phase':'map','day':2,'q':[],'then':'day','who':'mio'},'#play'),('冬至前',{'phase':'play','day':5,'then':'gift','who':'yako','q':[{'t':'say','w':'','m':'','x':'測試'}]},'#play'),('交往篇',{'phase':'play','day':5,'then':'love6','who':'reina','q':[{'t':'say','w':'','m':'','x':'測試'}]},'#play'),('平安夜',{'phase':'eve','day':5,'then':'pick','who':'','gift':'tape','q':[]},'#map')):
+            z={k:3 for k in('mio','akane','tsumugi','reina','ruri','yako')};old={'bg':'street','cast':[],'mood':{},'mode':'','aff':z,'ev':{**{k:0 for k in z},'ruri':3},'looks':z,'gift':'','log':[],'eve':None,**ch}
+            g.evaluate("s=>localStorage.setItem('december-lookback-auto',JSON.stringify(s))",old);g.reload(wait_until='domcontentloaded');g.click('#cont');g.wait_for_timeout(150);ok('舊存檔接得上：'+nm,g.is_visible(want))
+            for _ in range(3): g.evaluate("document.getElementById('next').click()")
         g.close()
         c=b.new_context();c.close()

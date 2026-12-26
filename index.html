@@ -84,10 +84,10 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--disp);line-height:1.1;text-wrap:bala
 .card .in{padding:12px 14px;display:flex;flex-direction:column;gap:3px}.card h3{font:700 21px/1.2 var(--disp)}.card small{font-size:14px;color:#6d5260}.card q{quotes:none;font-size:16px;flex:1}
 .hp{height:6px;background:#ecd9d2;border-radius:3px;margin-top:6px}.hp i{display:block;height:100%;border-radius:3px;background:var(--red)}
 .gift{display:block;padding:16px 18px;min-height:0}.gift h3{margin-bottom:6px}
-#end{display:grid;align-content:center;text-align:center}#end h2{font-size:clamp(38px,7vw,64px);margin-block:6px 12px}#end .row{margin-top:22px}
+#end{display:grid;align-content:center;text-align:center}#end h2{font-size:clamp(38px,7vw,64px);margin-block:6px 12px}#end .row{margin-top:22px}#eA{margin-top:22px;width:min(520px,100%)}#eA summary{cursor:pointer;min-height:44px;line-height:44px}#eAl div{display:flex;align-items:center;gap:12px;padding:4px 0;text-align:left}#eAl span{flex:none;width:5em}#eAl i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c) var(--w),#ffffff30 var(--w))}
 </style>
 <section id="map" class="scr sheet" hidden><div id="week" aria-hidden="true"></div><h2 id="mapH"></h2><p id="mapP"></p><div id="mapC" class="cards"></div></section>
-<section id="end" class="scr sheet" hidden><p id="eK"></p><h2 id="eN"></h2><p id="eT"></p><div class="row"><button class="main" id="eAgain">再過一次十二月</button><button class="sub" id="eEve">回到平安夜</button><button class="sub" id="eGal">看結局收藏</button></div></section>
+<section id="end" class="scr sheet" hidden><p id="eK"></p><h2 id="eN"></h2><p id="eT"></p><div class="row"><button class="main" id="eAgain">再過一次十二月</button><button class="sub" id="eEve">回到平安夜</button><button class="sub" id="eGal">看結局收藏</button></div><details id="eA"><summary>看共同篇時，大家有多在意妳</summary><div id="eAl"></div></details></section>
 
 <style>
 #op{position:absolute;inset:0;z-index:20;background:#1d0f18;overflow:hidden;color:#fff}
@@ -137,5 +137,5 @@ dialog.wide{width:min(1080px,calc(100% - 24px))}dialog header{position:sticky;to
 </style>
 <dialog id="dlgx"><header><h2 id="dH"></h2><button class="sub" id="dX" style="background:var(--rose)">關閉</button></header><div id="dB"></div></dialog>
 <div id="toast" hidden role="status"></div>
-<script src="sprites.js"></script><script src="story.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="opening.js"></script><script src="game.js"></script>
+<script src="sprites.js"></script><script src="story.js"></script><script src="common.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="opening.js"></script><script src="game.js"></script>
 </body></html>

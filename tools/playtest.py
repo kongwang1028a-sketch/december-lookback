@@ -1,37 +1,45 @@
+# 在瀏覽器裡把整個遊戲玩很多次：每個人的三種結局、大家的結局、隨機玩，並檢查每一個存檔都能通過匯入檢查
 from playwright.sync_api import sync_playwright
-import sys, os, pathlib
-ROOT=pathlib.Path(__file__).resolve().parent.parent
-os.makedirs(ROOT/'shots',exist_ok=True);os.chdir(ROOT/'shots')
-U=''+ROOT.as_uri()+'/index.html'
-def adv(g): g.evaluate("document.getElementById('next').click()")
+import pathlib,re,collections,http.server,threading,functools
+R=pathlib.Path(__file__).resolve().parent.parent
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a):pass
+    def do_GET(s):
+        if s.path.split('?')[0]=='/game.js':
+            t=(R/'game.js').read_text(encoding='utf-8');a="const save=()=>{if(S)put('-auto',S)};";assert t.count(a)==1
+            t=t.replace(a,"window.CHK=0;window.ST=()=>S;const save=()=>{if(S){put('-auto',S);try{checkSave(JSON.parse(JSON.stringify(rec())).s);window.CHK++}catch(e){window.BADS=(window.BADS||[]);if(BADS.length<5)BADS.push(S.phase+' '+S.then+' '+S.who+' '+JSON.stringify(S.q[0]||'').slice(0,120)+' '+e)}}};")
+            b=t.encode();s.send_response(200);s.send_header('content-type','text/javascript');s.end_headers();s.wfile.write(b)
+        else:super().do_GET()
+sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=str(R)));threading.Thread(target=sv.serve_forever,daemon=True).start()
+PLAY="""([target,mode,looks,gift,eve])=>{
+ const $=i=>document.getElementById(i),G=['mio','akane','tsumugi','reina','ruri','yako'],GF={mio:'gloves',akane:'scale',tsumugi:'pencil',reina:'calc',ruri:'tape',yako:'hanky'},rnd=n=>Math.random()*n|0;
+ ($('end').hidden?$('start'):$('eAgain')).click();let days=[];
+ for(let i=0;i<4000;i++){const s=ST();
+  if(!$('end').hidden)return{k:s.endk,who:s.who,route:s.route,own:s.own[s.route],looks:s.looks[s.route],aff:s.aff,days,steps:i};
+  if(!$('map').hidden){const c=[...document.querySelectorAll('#mapC .card')];let e;
+   if(s.phase==='gift'){const g=gift==='good'?GF[s.route]:gift==='bad'?GF[G.find(x=>x!==s.route)]:Object.values(GF)[rnd(6)];e=c.find(x=>x.dataset.gift===g)}
+   else if(s.phase==='eve')e=c.find(x=>x.dataset.g===(eve==='all'?'all':s.route))||c[0];
+   else e=target?c.find(x=>x.dataset.g===target):c[rnd(c.length)];
+   if(!e)return{err:'no card '+s.phase};e.click();continue}
+  const o=s.q[0];if(o.t==='day')days.push(o.x);
+  if(o.t==='ch'){const v=c=>(c.e?.[target||s.route]||0)+(!c.to&&s.who?c.a||0:0),b=[...document.querySelectorAll('#opts button')];
+   let k=mode==='rand'?rnd(o.o.length):o.o.reduce((x,_,j)=>(mode==='best'?v(o.o[j])>v(o.o[x]):v(o.o[j])<v(o.o[x]))?j:x,0);
+   if(mode==='mid')k=s.route?o.o.reduce((x,_,j)=>v(o.o[j])<v(o.o[x])?j:x,0):o.o.reduce((x,_,j)=>v(o.o[j])>v(o.o[x])?j:x,0);
+   b[k].click();continue}
+  if(o.t==='look'&&(looks==='rand'?Math.random()<.6:looks))$('look').click();else if(o.t==='day')$('day').click();else{$('next').click();if(ST().q[0]===o&&$('play').hidden===false)$('next').click()}
+ }return{err:'loop '+ST().then}}"""
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
-    for name,w,h in(('d',1200,760),('m',390,800)):
-        g=b.new_page(viewport={'width':w,'height':h});g.on('pageerror',lambda e:print('ERR',e))
-        g.goto(U,wait_until='domcontentloaded');g.wait_for_timeout(600);g.screenshot(path=name+'0.png');g.evaluate("localStorage.setItem('december-lookback-op','1')")
-        seen=set()
-        def walk(girls,best,lookb,gift,eve,shots={}):
-            g.click('#start') if g.is_visible('#start') else g.click('#eAgain')
-            gi=0
-            for i in range(6000):
-                st=g.evaluate("""()=>{const v=i=>!document.getElementById(i).hidden;return{end:v('end'),map:v('map'),ch:document.querySelectorAll('#opts button').length,look:document.getElementById('look').className==='on',txt:document.getElementById('txt').textContent.length,ph:document.getElementById('cast').className,n:document.getElementById('cast').children.length,h:document.getElementById('mapH').textContent,d:v('day')}}""")
-                if st['end']: return g.inner_text('#end')
-                def snap(k):
-                    if k not in seen: seen.add(k); g.wait_for_timeout(700); g.screenshot(path=f'{name}-{k}.png')
-                if st['map']:
-                    if '商店街' in st['h']: snap('gift'); g.click(f'[data-gift={gift}]')
-                    elif '走向' in st['h']: snap('eve'); g.click(f'[data-g={eve}]')
-                    else: snap('map'); g.click(f'[data-g={girls[gi]}]'); gi+=1
-                elif st['ch']:
-                    snap('ch'); acts=g.evaluate("[...document.querySelectorAll('#opts button')].length"); g.evaluate(f"document.querySelectorAll('#opts button')[Math.min({best},{acts}-1)].click()")
-                elif st['look'] and lookb: snap('look'); g.evaluate("document.getElementById('look').click()")
-                else:
-                    if st['ph'].strip() or st['n']==1: snap((st['ph'].strip() or 'one').replace(' ','_'))
-                    adv(g)
-        G=dict(mio='gloves',akane='scale',tsumugi='pencil',reina='calc',ruri='tape',yako='hanky')
-        for k,gf in (G.items() if name=='d' else [('reina','calc')]):
-            o='yako' if k!='yako' else 'mio'
-            for best,lk in((0,True),(1,True),(1,False)) : print(k,best,lk,walk([k,k,k,o,o],best,lk,gf,k).replace('\n',' | ')[:110])
-        print(walk(['mio','mio','ruri','ruri','yako'],0,False,'tape','ruri').replace('\n',' | ')[:90]);print(walk(['mio']*3+['yako']*2,0,False,'tape','all').replace('\n',' | ')[:90])
-        g.screenshot(path=name+'-end.png');g.click('#eGal');g.screenshot(path=name+'-gal.png');g.click('#dX');g.click('#eEve');g.wait_for_timeout(200)
-        g.reload(wait_until='domcontentloaded');g.wait_for_timeout(300);g.click('#cont');print('resume',g.inner_text('#mapH'), g.evaluate("document.documentElement.scrollWidth"))
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome');g=b.new_page(viewport={'width':1200,'height':760});g.on('pageerror',lambda e:print('ERR',e))
+    g.emulate_media(reduced_motion='reduce');g.goto(f'http://127.0.0.1:{sv.server_port}/index.html',wait_until='domcontentloaded');g.evaluate("localStorage.setItem('december-lookback-op','1')");g.wait_for_timeout(300)
+    K=['戀人','真','錯過','大家']
+    for x in ['mio','akane','tsumugi','reina','ruri','yako']:
+        out=[]
+        for a in ((x,'best',True,'good','x'),(x,'best',False,'good','x'),(x,'mid',False,'bad','x'),(x,'best',True,'good','all')):
+            r=g.evaluate(PLAY,list(a));out.append(r.get('err') or f"{K[r['k']]}({r['route']} own{r['own']} 回頭{r['looks']})")
+            if a[1]=='best' and a[2] and a[4]=='x' and x=='mio':print('日期',r['days'])
+        print(x,out)
+    c=collections.Counter();n=300
+    for _ in range(n):
+        r=g.evaluate(PLAY,[None,'rand','rand','rand','x']);c[r.get('err') or (r['route'],K[r['k']])]+=1
+    print('隨機玩',n,'次');[print('  ',k,v) for k,v in sorted(c.items(),key=str)]
+    print('存檔檢查',g.evaluate('CHK'),'壞的',g.evaluate('window.BADS||[]'));b.close()
